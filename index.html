@@ -1,448 +1,422 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>מחשבון תשואות - נתוני אמת</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Heebo', sans-serif;
-            direction: rtl;
-            text-align: right;
-        }
-        .container {
-            max-width: 1200px;
-        }
-        .input-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: bold;
-            font-size: 0.9rem;
-        }
-        .input-group input {
-            width: 100%;
-            padding: 0.75rem;
-            border-radius: 0.5rem;
-            border: 1px solid #e5e7eb;
-            transition: all 0.2s;
-        }
-        .input-group input:focus {
-            outline: none;
-            border-color: #6366f1;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
-        }
-        .button-primary {
-            background-color: #4f46e5;
-            color: white;
-            padding: 1rem 2.5rem;
-            border-radius: 0.5rem;
-            font-weight: bold;
-            font-size: 1.1rem;
-            transition: background-color 0.2s, transform 0.1s;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            cursor: pointer;
-        }
-        .button-primary:hover {
-            background-color: #4338ca;
-            transform: translateY(-1px);
-        }
-        .button-primary:active {
-            transform: translateY(1px);
-        }
-        table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0 0.5rem;
-            direction: rtl;
-        }
-        th, td {
-            padding: 0.75rem;
-            text-align: right;
-        }
-        th {
-            background-color: #f3f4f6;
-            font-weight: bold;
-            color: #374151;
-            border-bottom: 2px solid #e5e7eb;
-            font-size: 0.9rem;
-        }
-        td {
-            background-color: white;
-            border-radius: 0px;
-            border-bottom: 1px solid #f0f0f0;
-            font-size: 0.95rem;
-        }
-        tr:last-child td:first-child { border-bottom-right-radius: 0.5rem; }
-        tr:last-child td:last-child { border-bottom-left-radius: 0.5rem; }
-        tr:first-child td:first-child { border-top-right-radius: 0.5rem; }
-        tr:first-child td:last-child { border-top-left-radius: 0.5rem; }
-        
-        .scenario-box {
-            background-color: white;
-            padding: 1.5rem;
-            border-radius: 1rem;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-        }
-        .scenario-box.pessimistic { border-top: 5px solid #10b981; }
-        .scenario-box.realistic { border-top: 5px solid #3b82f6; }
-        .scenario-box.optimistic { border-top: 5px solid #ef4444; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון ערך עתידי | Doron Tools</title>
+<meta name="description" content="סימולציה היסטורית של חיסכון בארבעה מסלולי השקעה, לפי תשואות חודשיות בפועל בשנים 2000 עד 2025.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light;
+  --ink:#1a2c40;--muted:#596b7d;--line:#dce5eb;--soft:#edf1f4;--bg:#f3f6f8;
+  --brand:#07795c;--gain:#087054;--loss:#b63838;--loss-tint:#fdf1f1;
+  --s-stocks:#257de0;--s-general:#f47230;--s-bonds:#00b894;--s-cash:#f2a600;
+}
+html,body{margin:0}
+body{font-family:Heebo,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding:32px 20px}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 
-        .overflow-x-auto::-webkit-scrollbar {
-            height: 8px;
-        }
-        .overflow-x-auto::-webkit-scrollbar-track {
-            background: #f1f1f1; 
-        }
-        .overflow-x-auto::-webkit-scrollbar-thumb {
-            background: #c7c7c7; 
-            border-radius: 4px;
-        }
-        .overflow-x-auto::-webkit-scrollbar-thumb:hover {
-            background: #a8a8a8; 
-        }
-        .positive-yield { color: #16a34a; font-weight: bold; }
-        .negative-yield { color: #dc2626; font-weight: bold; }
-        
-        .disabled-input {
-            background-color: #f3f4f6;
-            color: #9ca3af;
-            cursor: not-allowed;
-        }
+/* Header */
+.calc-header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:8px 0 22px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.brand-label{font-size:12px;font-weight:700;letter-spacing:1.7px;color:var(--brand);margin-bottom:10px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.25;letter-spacing:-1px;margin-bottom:8px}
+.calc-intro{color:var(--muted);font-size:15px;max-width:580px}
 
-        /* Fallback styles in case Tailwind doesn't load */
-        .hidden { display: none !important; }
-        body { background-color: #f3f4f6; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1rem; margin: 0; }
-        .container { max-width: 1200px; background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; margin: auto; }
-        h1 { font-size: 1.875rem; font-weight: bold; text-align: center; color: #1f2937; margin-bottom: 0.25rem; }
-        .subtitle { font-size: 1rem; color: #4b5563; text-align: center; font-weight: 500; margin-bottom: 1.5rem; }
-        .info-box { background-color: #eef2ff; border-right: 4px solid #818cf8; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem; }
-        .info-box p { font-size: 0.875rem; color: #4338ca; font-weight: 500; }
-        .inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
-        .text-center { text-align: center; }
-        .mb-10 { margin-bottom: 2.5rem; }
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
-        .bg-gray-50 { background-color: #f9fafb; }
-        .p-4 { padding: 1rem; }
-        .rounded-lg { border-radius: 0.5rem; }
-        .mb-4 { margin-bottom: 1rem; }
-        .border { border: 1px solid #e5e7eb; }
-        .text-sm { font-size: 0.875rem; }
-        .text-gray-600 { color: #4b5563; }
-        .text-2xl { font-size: 1.5rem; }
-        .font-bold { font-weight: bold; }
-        .text-green-600 { color: #16a34a; }
-        .text-blue-600 { color: #2563eb; }
-        .text-red-600 { color: #dc2626; }
-        .mb-2 { margin-bottom: 0.5rem; }
-        .flex { display: flex; }
-        .justify-between { justify-content: space-between; }
-        .text-xs { font-size: 0.75rem; }
-        .text-gray-500 { color: #6b7280; }
-        .border-t { border-top: 1px solid #e5e7eb; }
-        .pt-2 { padding-top: 0.5rem; }
-        .mt-2 { margin-top: 0.5rem; }
-        .text-gray-700 { color: #374151; }
-        .overflow-x-auto { overflow-x: auto; }
-        .flex-grow { flex-grow: 1; }
-        .w-full { width: 100%; }
-        .text-xl { font-size: 1.25rem; }
-        .mb-2 { margin-bottom: 0.5rem; }
-        .text-gray-800 { color: #1f2937; }
-        .mt-10 { margin-top: 2.5rem; }
-        .pt-6 { padding-top: 1.5rem; }
-        .border-t { border-top: 1px solid #e5e7eb; }
-        .border-gray-200 { border-color: #e5e7eb; }
-        .bg-red-50 { background-color: #fef2f2; }
-        .font-semibold { font-weight: 600; }
-        .font-medium { font-weight: 500; }
-    
-/* Doron Tools visual system */
-:root{color-scheme:light;--ink:#1a2c40;--muted:#596b7d;--line:#dce5eb;--green:#07795c}
-body{background:#f3f6f8!important;color:var(--ink);display:block!important;padding:32px 20px!important;line-height:1.65}
-.container{max-width:1240px!important;background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
-.calc-header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:24px;padding:8px 0 24px;border-bottom:1px solid var(--line)}
-.brand-label{font-size:12px;font-weight:700;letter-spacing:1.7px;color:var(--green);margin-bottom:10px;direction:ltr;text-align:right}
-h1{font-size:clamp(28px,4vw,40px)!important;line-height:1.25;text-align:right!important;color:var(--ink)!important;letter-spacing:-1px;margin:0 0 10px!important}
-.calc-intro{color:var(--muted);font-size:15px;max-width:580px;margin:0}
-.author{font-size:12px;color:var(--muted);white-space:nowrap}
-.history-note{display:flex;align-items:center;gap:12px;background:#e8f2ef;border:1px solid #cde3da;border-radius:12px;padding:13px 18px;margin-bottom:24px;color:#225e4e;font-size:13px}
-.history-note strong{white-space:nowrap}
-.input-panel{background:white;border:1px solid var(--line);border-radius:20px;padding:26px;margin-bottom:28px;box-shadow:0 4px 20px #183e5105}
-.section-kicker{font-size:12px;color:var(--green);font-weight:700;margin:0 0 4px}
-.input-panel h2,.results-heading h2{font-size:21px;font-weight:700;color:var(--ink);margin:0}
-.section-description{font-size:13px;color:var(--muted);margin:4px 0 22px}
-.input-group label{font-size:13px;font-weight:500;color:#43566b;margin-bottom:8px}
-.input-group input{font-family:inherit;font-size:21px;font-weight:700;line-height:1.5;direction:ltr;text-align:right;padding:14px 16px;background:#f8fafb;border:1px solid #d6e0e8;border-radius:11px;box-shadow:none;min-height:60px}
-.input-group input:focus{background:white;border-color:var(--green);box-shadow:0 0 0 3px #07795c1c}
-.input-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:22px 0}
-.input-actions{display:flex;align-items:center;gap:18px;border-top:1px solid #edf1f4;padding-top:20px}
-.button-primary{background:var(--green);border:0;border-radius:11px;padding:13px 30px;font:700 15px Heebo,sans-serif;min-height:50px;box-shadow:0 3px 8px #07795c15}
-.button-primary:hover{background:#06654d}
-.button-primary:focus-visible{outline:3px solid #2d6fba;outline-offset:3px}
-.action-note{font-size:12px;color:var(--muted)}
-.results-heading{margin:0 0 18px}
-.results-heading p{font-size:13px;color:var(--muted);margin-top:4px}
-.grid-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
-.scenario-box{--risk:#07795c;--tint:#edf7f3;background:white;padding:22px;border:1px solid var(--line);border-top:4px solid var(--risk)!important;border-radius:16px;box-shadow:0 4px 18px #16364c05;min-width:0}
-.scenario-box.realistic{--risk:#2d6fba;--tint:#edf3fb}
-.scenario-box.optimistic{--risk:#8b5b22;--tint:#fbf4e9}
-.scenario-box h2{font-size:18px;color:var(--ink);margin-bottom:4px}
-.scenario-box>p{font-size:12px;color:var(--muted)}
-.scenario-box>.bg-gray-50{background:var(--tint);border:0;padding:18px;border-radius:12px}
-.scenario-box [id^="finalAmount"]{color:var(--risk)!important;font-size:clamp(24px,2.5vw,32px);letter-spacing:-.7px;line-height:1.4;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;margin:3px 0 15px}
-.scenario-box .justify-between{gap:8px;flex-wrap:wrap}
-.scenario-box .text-xs{font-size:12px;line-height:1.8;color:#506175}
-.scenario-box .overflow-x-auto{max-height:420px;border:1px solid #e6ecf1;border-radius:10px;scrollbar-width:thin}
-table{border-collapse:collapse;border-spacing:0;margin:0;font-variant-numeric:tabular-nums}
-th{position:sticky;top:0;background:#f3f6f8;color:#506175;font-size:11px;font-weight:500;border-bottom:1px solid var(--line);white-space:nowrap}
-td{font-size:12px;background:white;border-bottom:1px solid #edf1f4;white-space:nowrap}
-th,td{padding:11px 10px}
+/* Panels */
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 26px;margin-bottom:22px;box-shadow:0 4px 20px #183e5105}
+.panel h2{font-size:21px;font-weight:700}
+.panel-desc{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* Inputs */
+.input-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
+.field label{display:block;font-size:13px;font-weight:500;color:#43566b;margin-bottom:7px}
+.field input{width:100%;font-family:inherit;font-size:21px;font-weight:700;line-height:1.4;direction:ltr;text-align:right;padding:13px 16px;min-height:58px;background:#f8fafb;border:1px solid #d6e0e8;border-radius:11px;color:var(--ink);transition:border-color .15s,box-shadow .15s,background .15s}
+.field input:focus{outline:none;background:#fff;border-color:var(--brand);box-shadow:0 0 0 3px #07795c1c}
+.field input[aria-invalid="true"]{border-color:var(--loss);box-shadow:0 0 0 3px #b638381a}
+.field small{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.form-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px;padding-top:14px;border-top:1px solid var(--soft);font-size:12px;color:var(--muted)}
+.form-error{color:var(--loss);font-weight:500}
+.form-error:empty{display:none}
+
+/* Summary tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff;position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.tile-head{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.swatch{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.tile h3{font-size:16px;font-weight:700}
+.tile .fund{font-size:11px;color:var(--muted)}
+.tile .final{font-size:clamp(22px,2.3vw,30px);font-weight:700;letter-spacing:-.6px;margin:8px 0 10px;text-align:right}
+.tile dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:0;font-size:12px;border-top:1px solid var(--soft);padding-top:9px}
+.tile dt{color:var(--muted)}
+.tile dd{margin:0;font-weight:700;text-align:left}
+.gain{color:var(--gain)}.loss{color:var(--loss)}
+
+/* Chart */
+.chart-panel{padding-bottom:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 4px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;background:var(--c)}
+.legend i.dash{background:repeating-linear-gradient(90deg,#8a99a8 0 4px,transparent 4px 7px)}
+.chart{position:relative;direction:ltr;margin-top:6px;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:Heebo,"Segoe UI",Arial,sans-serif;font-size:11px;fill:#6b7c8d}
+.chart .grid line{stroke:#e8eef2}
+.chart .end-label{font-size:12px;font-weight:700;fill:var(--ink)}
+.tooltip{position:absolute;top:0;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #16364c1f;padding:9px 12px;font-size:12px;min-width:190px;direction:rtl;text-align:right;opacity:0;transition:opacity .1s}
+.tooltip.show{opacity:1}
+.tooltip b{display:block;font-size:13px;margin-bottom:4px}
+.tooltip .row{display:flex;justify-content:space-between;align-items:center;gap:14px;line-height:1.8}
+.tooltip .row span:first-child{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.tooltip .row .num{font-weight:700;color:var(--ink)}
+.chart-note{font-size:11px;color:var(--muted);margin-top:8px}
+
+/* Yearly table */
+details.yearly{margin-top:0}
+details.yearly summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:16px}
+details.yearly summary::-webkit-details-marker{display:none}
+details.yearly summary::after{content:"+";font-size:22px;line-height:1;color:var(--brand);font-weight:400}
+details.yearly[open] summary::after{content:"−"}
+details.yearly summary:focus-visible{outline:3px solid #2d6fba;outline-offset:4px;border-radius:6px}
+.table-wrap{margin-top:16px;overflow:auto;max-height:560px;border:1px solid #e6ecf1;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;white-space:nowrap}
+th{position:sticky;top:0;z-index:1;background:#f3f6f8;color:#506175;font-size:12px;font-weight:500;border-bottom:1px solid var(--line)}
+th .swatch{display:inline-block;vertical-align:middle;margin-left:6px}
+td{font-size:13px;border-bottom:1px solid var(--soft);background:#fff}
 tbody tr:nth-child(even) td{background:#fafcfd}
+td.year{color:#506175;font-weight:500}
+td .amt{display:block;font-weight:700}
+td .yld{display:block;font-size:11px}
+td.neg{background:var(--loss-tint)!important}
 tbody tr:hover td{background:#eff5f8}
-.positive-yield,.text-green-600{color:#087054}
-.negative-yield,.text-red-600{color:#b63838}
-.legal-footer{font-size:11px;color:#637386;text-align:right!important;line-height:1.9;border-top:1px solid var(--line);margin-top:30px;padding:20px 4px}
+.cycle{font-size:11px;color:var(--muted);margin-right:4px}
+
+.legal-footer{font-size:11px;color:#637386;line-height:1.9;border-top:1px solid var(--line);margin-top:26px;padding:18px 4px}
 .legal-footer strong{color:#3d5064}
-@media(max-width:1000px){.input-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:1fr}.scenario-box [id^="finalAmount"]{font-size:32px}.scenario-box .overflow-x-auto{max-height:300px}.calc-header{align-items:flex-start}.author{white-space:normal}}
-@media(max-width:520px){body{padding:20px 12px!important}.calc-header{display:block;padding-bottom:18px}.author{margin-top:12px}.input-panel{padding:19px 16px}.input-fields{gap:16px 12px}.input-group input{font-size:18px;padding:12px;min-height:52px}.input-group label{font-size:12px}.input-actions{flex-direction:column;align-items:stretch;gap:10px}.button-primary{width:100%}.action-note{text-align:center}.history-note{display:block;font-size:12px}.history-note strong{display:block;margin-bottom:3px}.scenario-box{padding:18px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.credit{text-align:center;font-size:13px;font-weight:500;color:var(--ink);margin-top:18px}
 
-    </style>
+@media(max-width:1000px){
+  .input-fields,.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  body{padding:20px 12px}
+  .calc-header{display:block;padding-bottom:16px}
+  .panel{padding:18px 16px;border-radius:16px}
+  .input-fields{gap:14px 10px}
+  .field input{font-size:18px;padding:11px 12px;min-height:50px}
+  .field label{font-size:12px}
+  .form-foot{display:block}
+  .tiles{gap:10px}
+  .tile{padding:14px 12px}
+  .tile .final{font-size:20px}
+  .tile dl{grid-template-columns:1fr;gap:0}
+  .tile dd{text-align:right;margin-bottom:4px}
+  th,td{padding:8px 9px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(forced-colors:active){.tile::before,.swatch,.legend i{forced-color-adjust:none}}
+</style>
 </head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+<body>
+<div class="wrap">
 
-<div class="container bg-white p-8 rounded-2xl shadow-xl w-full">
-    <header class="calc-header"><div><p class="brand-label">DORON TOOLS / מחשבונים</p><h1>מחשבון ערך עתידי</h1><p class="calc-intro">הסכום של היום. ההפקדות שבדרך. תמונה ברורה יותר של החיסכון לאורך זמן.</p></div><p class="author">מאת דורון שרייבמן</p></header>
-    <div class="history-note"><strong>30 שנות נתונים היסטוריים</strong><span>המחשה על בסיס תשואות בשנים 1995–2024. ביצועי עבר אינם מעידים על תשואות בעתיד.</span></div>
-    <section class="input-panel" aria-labelledby="inputs-title"><p class="section-kicker">01 / נתוני החישוב</p><h2 id="inputs-title">בונים את תרחיש החיסכון</h2><p class="section-description">הזינו סכום, הפקדה ותקופה להשוואה בין שלוש רמות סיכון.</p>
-    <div class="input-fields">
-        <div class="input-group">
-            <label for="initialAmount" class="text-gray-700">סכום התחלתי (₪)</label>
-            <input type="number" id="initialAmount" value="100000" class="rounded-lg shadow-sm">
-        </div>
-        <div class="input-group">
-            <label for="monthlyDeposit" class="text-gray-700">הפקדה חודשית (₪)</label>
-            <input type="number" id="monthlyDeposit" value="2000" class="rounded-lg shadow-sm">
-        </div>
-        <div class="input-group">
-            <label for="managementFee" class="text-gray-700">דמי ניהול שנתיים (%)</label>
-            <input type="number" id="managementFee" value="0.7" step="0.01" class="rounded-lg shadow-sm">
-        </div>
-        <div class="input-group">
-            <label for="years" class="text-gray-700">מספר שנים</label>
-            <input type="number" id="years" value="30" min="1" max="30" step="1" class="rounded-lg shadow-sm">
-        </div>
+<header class="calc-header">
+  <div>
+    <p class="brand-label">DORON TOOLS / מחשבונים</p>
+    <h1>מחשבון ערך עתידי</h1>
+    <p class="calc-intro">הסכום של היום. ההפקדות שבדרך. תמונה ברורה יותר של החיסכון לאורך זמן.</p>
+  </div>
+</header>
+
+<section class="panel" aria-labelledby="inputs-title">
+  <h2 id="inputs-title">בונים את תרחיש החיסכון</h2>
+  <p class="panel-desc">התוצאות מתעדכנות מיד עם כל שינוי.</p>
+  <form id="calcForm" class="input-fields" novalidate>
+    <div class="field">
+      <label for="initialAmount">סכום התחלתי (₪)</label>
+      <input id="initialAmount" type="text" inputmode="numeric" autocomplete="off" value="100,000" data-money>
     </div>
-
-    <div class="input-actions">
-        <button id="calculateBtn" class="button-primary w-full md:w-auto">חישוב והשוואת תרחישים ←</button><span class="action-note">הנתונים ניתנים לשינוי ולחישוב מחדש בכל רגע</span>
+    <div class="field">
+      <label for="monthlyDeposit">הפקדה חודשית (₪)</label>
+      <input id="monthlyDeposit" type="text" inputmode="numeric" autocomplete="off" value="2,000" data-money>
     </div>
-
-    </section>
-    <div id="results-heading" class="results-heading hidden"><p class="section-kicker">02 / השוואת תוצאות</p><h2>שלוש רמות סיכון, מבט אחד</h2><p>סכומים לאחר דמי ניהול, לפי סדרת התשואות ההיסטורית. מעבר ל־30 שנה, הסדרה חוזרת על עצמה.</p></div>
-    <div id="results-container" class="grid-3 hidden" style="display:none;">
-
-        <!-- Low Risk -->
-        <div id="pessimistic-scenario" class="scenario-box pessimistic">
-            <h2 class="text-xl font-bold mb-2 text-gray-800">סיכון נמוך</h2>
-            <p class="text-sm text-gray-500 mb-4">נתונים היסטוריים (סיכון נמוך)</p>
-            <div class="bg-gray-50 p-4 rounded-lg mb-4 border border-gray-100">
-                <p class="text-sm text-gray-600">סכום סופי:</p>
-                <p id="finalAmount-pessimistic" class="text-2xl font-bold text-green-600 mb-2"></p>
-                <div class="flex justify-between text-xs text-gray-500 border-t pt-2">
-                    <span>הפקדות: <span id="totalContributions-pessimistic"></span></span>
-                    <span>רווח/הפסד: <span id="totalInterest-pessimistic"></span></span>
-                </div>
-                 <div class="mt-2 text-xs text-gray-500 border-t pt-2">
-                     ממוצע תשואה בפועל: <span id="avgYield-pessimistic" class="font-bold text-gray-700"></span>
-                </div>
-            </div>
-            <div class="overflow-x-auto flex-grow">
-                <table class="w-full text-sm">
-                    <thead><tr><th>שנה</th><th>תשואה שנתית</th><th>סכום מצטבר</th></tr></thead>
-                    <tbody id="resultsTableBody-pessimistic"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Medium Risk -->
-        <div id="realistic-scenario" class="scenario-box realistic">
-            <h2 class="text-xl font-bold mb-2 text-gray-800">סיכון בינוני</h2>
-            <p class="text-sm text-gray-500 mb-4">נתונים היסטוריים (סיכון בינוני)</p>
-            <div class="bg-gray-50 p-4 rounded-lg mb-4 border border-gray-100">
-                <p class="text-sm text-gray-600">סכום סופי:</p>
-                <p id="finalAmount-realistic" class="text-2xl font-bold text-blue-600 mb-2"></p>
-                <div class="flex justify-between text-xs text-gray-500 border-t pt-2">
-                    <span>הפקדות: <span id="totalContributions-realistic"></span></span>
-                    <span>רווח/הפסד: <span id="totalInterest-realistic"></span></span>
-                </div>
-                <div class="mt-2 text-xs text-gray-500 border-t pt-2">
-                     ממוצע תשואה בפועל: <span id="avgYield-realistic" class="font-bold text-gray-700"></span>
-                </div>
-            </div>
-            <div class="overflow-x-auto flex-grow">
-                <table class="w-full text-sm">
-                    <thead><tr><th>שנה</th><th>תשואה שנתית</th><th>סכום מצטבר</th></tr></thead>
-                    <tbody id="resultsTableBody-realistic"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- High Risk -->
-        <div id="optimistic-scenario" class="scenario-box optimistic">
-            <h2 class="text-xl font-bold mb-2 text-gray-800">סיכון גבוה</h2>
-            <p class="text-sm text-gray-500 mb-4">נתונים היסטוריים (סיכון גבוה)</p>
-            <div class="bg-gray-50 p-4 rounded-lg mb-4 border border-gray-100">
-                <p class="text-sm text-gray-600">סכום סופי:</p>
-                <p id="finalAmount-optimistic" class="text-2xl font-bold text-red-600 mb-2"></p>
-                <div class="flex justify-between text-xs text-gray-500 border-t pt-2">
-                    <span>הפקדות: <span id="totalContributions-optimistic"></span></span>
-                    <span>רווח/הפסד: <span id="totalInterest-optimistic"></span></span>
-                </div>
-                <div class="mt-2 text-xs text-gray-500 border-t pt-2">
-                     ממוצע תשואה בפועל: <span id="avgYield-optimistic" class="font-bold text-gray-700"></span>
-                </div>
-            </div>
-            <div class="overflow-x-auto flex-grow">
-                <table class="w-full text-sm">
-                    <thead><tr><th>שנה</th><th>תשואה שנתית</th><th>סכום מצטבר</th></tr></thead>
-                    <tbody id="resultsTableBody-optimistic"></tbody>
-                </table>
-            </div>
-        </div>
+    <div class="field">
+      <label for="managementFee">דמי ניהול שנתיים (%)</label>
+      <input id="managementFee" type="text" inputmode="decimal" autocomplete="off" value="0.7">
     </div>
-
-    <div class="legal-footer">
-        <p><strong>גילוי נאות:</strong> המחשבון נועד למטרות הדגמה וחינוך פיננסי בלבד. התוצאות המוצגות מתבססות על נתוני תשואה היסטוריים בלבד (1995–2024) ואינן מהוות תחזית, הבטחה או התחייבות לתשואה עתידית כלשהי. ביצועי עבר אינם ערובה לביצועים עתידיים. החישובים אינם מביאים בחשבון את מצבו הפיננסי האישי של המשתמש, מטרות ההשקעה, אופק ההשקעה, רמת הסיכון המתאימה לו, חבות המס הרלוונטית, עלויות עסקה, או כל גורם אישי אחר. אין לראות בתוצאות המחשבון משום ייעוץ השקעות, ייעוץ פנסיוני, ייעוץ מס או כל ייעוץ פיננסי אחר. השימוש במידע המוצג הינו באחריות המשתמש בלבד. לפני כל החלטת השקעה מומלץ להתייעץ עם יועץ השקעות מורשה בעל רישיון כדין. ט.ל.ח.</p>
+    <div class="field">
+      <label for="years">מספר שנים</label>
+      <input id="years" type="text" inputmode="numeric" autocomplete="off" value="26">
     </div>
+  </form>
+  <div class="form-foot">
+    <span>נתוני תשואה חודשיים מגמל פרו (מבוסס גמל נט), 2000 עד 2025. ביצועי עבר אינם מעידים על תשואות בעתיד.</span>
+    <span id="formError" class="form-error" role="alert"></span>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="summary-title" id="results">
+  <h2 id="summary-title">ארבעה מסלולי השקעה, מבט אחד</h2>
+  <p class="panel-desc" id="summaryDesc"></p>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section class="panel chart-panel" aria-labelledby="chart-title">
+  <h2 id="chart-title">איך הכסף גדל בכל מסלול</h2>
+  <div class="legend" id="legend"></div>
+  <div class="chart" id="chart">
+    <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+  </div>
+  <p class="chart-note">הסכומים בסוף כל שנה, לאחר דמי ניהול ולפני מס, בערכים נומינליים.</p>
+</section>
+
+<section class="panel">
+  <details class="yearly" id="yearly">
+    <summary><span>טבלת השוואה לפי שנה</span></summary>
+    <div class="table-wrap">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<footer class="legal-footer">
+  <p><strong>מקור הנתונים:</strong> תשואות חודשיות ברוטו של ארבע קופות גמל של כלל (127 מניות, 456 כללי, 117 אשראי ואג״ח, 128 כספי שקלי), כפי שדווחו לגמל נט. כל קופה מייצגת את מסלול ההשקעה שלה; התשואות הן של הקופה עצמה ולא ממוצע הענף. הסימולציה מתחילה בינואר 2000; ההפקדות בסוף כל חודש; דמי הניהול השנתיים מחולקים ל-12 ונגבים מהצבירה. דמי ניהול מהפקדה, מס ואינפלציה אינם נכללים.</p>
+  <p style="margin-top:8px"><strong>גילוי נאות:</strong> המחשבון נועד למטרות הדגמה וחינוך פיננסי בלבד. התוצאות מבוססות על נתוני תשואה היסטוריים לשנים 2000 עד 2025. בתקופות של יותר מ-26 שנים רצף התשואות חוזר על עצמו, ואין לראות בכך נתונים היסטוריים נוספים. התוצאות אינן מהוות תחזית, הבטחה או התחייבות לתשואה עתידית כלשהי, וביצועי עבר אינם ערובה לביצועים עתידיים. החישובים אינם מביאים בחשבון את מצבו הפיננסי האישי של המשתמש, מטרות ההשקעה, אופק ההשקעה, רמת הסיכון המתאימה לו, חבות המס הרלוונטית, עלויות עסקה או כל גורם אישי אחר. אין לראות בתוצאות המחשבון משום ייעוץ השקעות, ייעוץ פנסיוני, ייעוץ מס או כל ייעוץ פיננסי אחר. השימוש במידע המוצג הינו באחריות המשתמש בלבד. לפני כל החלטת השקעה מומלץ להתייעץ עם יועץ השקעות מורשה בעל רישיון כדין. ט.ל.ח.</p>
+  <p class="credit">מאת דורון שרייבמן</p>
+</footer>
 </div>
 
 <script>
-    // נתוני תשואה היסטוריים (1995-2024)
-    const rawYieldsLow = [22.66, 6.42, 13.62, 15.60, 0.18, 9.39, 1.67, 5.01, 6.11, 5.12, 3.33, 5.27, 8.12, -0.30, -0.37, 7.07, 10.05, 5.98, 0.61, 9.16, 1.05, 2.83, 6.99, -0.06, 13.25, 10.47, 3.05, -13.89, 8.60, 5.03];
-    const rawYieldsMedium = [30.82, 14.37, 23.60, 22.47, 9.89, 0.71, -4.99, -7.81, 17.20, 8.09, 4.06, 10.29, 6.78, -14.72, 11.58, 11.81, 6.85, 10.61, 15.11, 11.89, 1.21, 7.30, 14.10, -2.55, 22.29, 14.80, 15.54, -16.96, 17.26, 14.61];
-    const rawYieldsHigh = [35.83, 20.56, 30.78, 27.00, 17.98, -6.46, -10.11, -18.26, 25.56, 10.11, 4.63, 14.24, 5.95, -30.89, 22.23, 14.18, 3.49, 14.60, 28.03, 13.24, 1.37, 10.66, 19.73, -3.81, 29.05, 17.35, 25.18, -18.02, 23.84, 22.23];
+// Monthly gross nominal returns (%), Gemel-Pro snapshot 2026-10.
+// Complete calendar years 2000-2025; the sequence repeats for longer simulations.
+const FIRST_YEAR = 2000;
+const LAST_YEAR = 2025;
+const monthlyReturns = {"stocks":[-0.08,4.73,-1.98,-3.03,2.81,1.88,-1.86,3.29,-0.64,-6.49,0.57,0.48,-2.5,0.57,-6.48,4.65,0.18,0.65,2.18,-1.15,-3.81,0.74,3.18,5.73,0.35,-2.32,-3.16,-1.74,1.26,-2.66,1.06,0.05,-3.25,-2.01,5.52,-2.35,-1.07,1.37,2.86,6.95,5.73,2.98,-3.49,-0.78,2.57,4.94,3.4,2.66,0.79,0.6,1.02,0.88,0.63,2.61,-3.72,-3.45,2.96,-1.37,7.51,8.56,1.85,1.69,-0.88,2.25,3.44,-6.71,5.48,3.72,5.19,1.45,2.12,4.17,2.22,-3.63,2.93,6.35,-1.11,-7.74,2.22,0.0,3.99,8.05,3.64,-0.54,3.58,1.89,2.68,7.04,5.65,-1.71,-0.97,-5.56,7.46,8.14,-5.03,0.64,-13.17,2.53,-9.71,6.83,3.61,-6.63,-4.37,-3.15,-12.37,-19.54,-6.43,-4.15,5.08,-1.26,8.9,15.26,9.78,1.13,10.18,1.11,3.58,3.79,3.57,5.13,-0.09,3.3,4.7,-2.93,-8.85,-2.37,5.44,0.49,6.98,4.86,-1.19,6.73,-1.31,-0.73,0.86,-0.72,-3.4,-3.52,-1.38,-10.62,-5.43,6.83,-4.39,-0.4,4.16,-1.37,3.43,1.21,-8.61,-2.31,0.64,1.91,5.59,2.78,3.13,-0.15,2.51,2.87,1.8,-0.16,4.2,-3.03,3.69,-1.03,5.67,2.39,3.22,0.47,-2.31,3.77,2.1,-1.36,1.52,-0.47,-1.15,2.2,1.27,-2.38,2.86,-2.84,0.05,5.63,2.84,0.89,1.73,-2.8,3.13,-5.39,-4.69,5.84,0.3,-2.4,-4.49,-2.41,3.27,1.18,0.44,-2.46,4.77,0.59,-0.93,-0.15,1.63,1.98,0.66,2.12,0.39,1.27,2.29,-0.57,1.84,-0.55,1.48,2.62,1.38,1.43,4.2,-3.35,-2.14,1.52,1.22,-0.53,3.16,2.24,0.44,-5.48,1.83,-7.04,6.27,2.27,0.84,3.49,-3.64,4.08,1.02,-2.37,2.72,2.69,2.25,1.85,0.2,-6.29,-18.48,8.76,2.16,0.42,5.0,4.87,-3.08,1.02,11.77,5.5,2.12,2.5,1.95,3.67,2.22,0.31,-0.47,2.46,-1.87,5.13,-0.86,3.5,-2.71,-0.05,1.48,-2.32,-4.62,-5.75,6.01,-0.74,-7.95,4.43,1.84,-4.14,3.1,-3.11,-0.65,2.92,-0.42,3.1,4.87,-1.96,-1.33,-5.83,5.49,4.42,-0.19,4.84,3.92,-3.07,1.81,1.34,1.75,1.38,2.64,0.64,3.25,0.96,3.04,-0.98,-3.34,0.97,5.65,6.0,1.78,1.26,3.84,2.69,1.89,2.06],"general":[0.76,6.34,-2.73,-2.04,2.08,1.64,-0.81,2.28,-0.56,-4.81,-0.26,0.27,0.3,-0.44,-1.98,2.71,0.99,0.72,0.78,-0.52,-1.38,0.26,1.57,4.45,1.61,-1.07,-1.95,-0.74,1.47,-1.83,0.82,0.07,-1.86,-0.68,3.44,-0.6,0.29,1.14,1.67,3.0,2.74,1.67,-0.83,-0.12,1.45,2.24,1.8,1.3,0.99,0.39,0.94,0.63,0.73,1.08,-0.44,-0.13,0.75,0.2,1.45,1.88,1.48,1.01,0.06,1.71,1.63,-0.79,2.26,2.01,2.34,0.45,0.38,0.84,1.68,-0.39,0.91,1.98,-0.45,-2.23,0.85,0.72,0.23,2.78,1.03,-0.22,2.23,0.8,0.52,2.54,2.38,0.41,-0.34,-2.97,1.93,2.57,-1.8,0.53,-3.89,1.49,-2.6,2.21,1.37,-0.93,-1.13,-0.44,-5.72,-8.55,-2.98,0.41,5.53,0.63,3.87,4.96,2.32,2.78,3.68,1.97,0.78,2.26,2.45,1.04,1.21,1.54,2.28,-1.13,-2.38,0.53,2.35,1.11,2.14,3.05,-0.61,1.87,0.67,0.12,-0.18,-0.04,-1.0,-1.43,-0.23,-4.02,-2.39,3.16,-1.84,0.43,2.56,0.42,0.95,1.08,-2.81,-0.65,2.17,0.6,2.24,1.81,1.05,0.69,1.03,1.16,0.44,1.17,1.5,-1.58,1.85,-0.49,2.06,1.5,1.67,0.04,-0.27,1.75,0.93,-0.11,1.14,-0.16,-0.41,1.82,0.22,-0.22,1.44,-1.56,0.98,2.86,1.09,0.63,0.42,-2.62,1.55,-1.81,-2.08,2.73,-0.1,-0.82,-1.48,-0.85,0.97,0.94,0.31,-0.41,1.82,-0.05,-0.68,0.13,0.24,0.81,0.25,0.59,0.38,0.87,1.22,-0.47,1.3,0.27,0.4,1.13,0.88,0.69,1.58,-1.17,-0.43,0.67,0.27,-0.05,1.38,1.0,0.17,-1.83,0.41,-2.55,2.8,1.21,0.76,1.62,-1.18,1.9,0.73,-0.35,1.17,1.33,0.89,0.99,0.21,-2.14,-9.09,4.53,1.35,-0.14,2.3,2.39,-1.4,0.43,5.29,2.59,1.46,1.27,1.8,1.9,1.62,0.25,0.09,1.66,-0.5,2.37,0.01,1.78,-1.44,-0.18,0.63,-0.92,-2.42,-2.21,3.27,-1.2,-3.79,1.69,0.89,-1.49,1.81,-1.69,0.04,1.58,0.54,1.41,2.28,-0.41,-1.09,-3.02,3.2,2.58,-0.11,2.21,2.32,-1.51,0.77,0.78,1.59,1.1,1.67,0.43,1.99,0.72,1.34,0.07,-1.07,1.01,2.43,3.72,0.9,1.03,2.12,1.52,1.38,1.23],"bonds":[0.33,0.6,1.1,0.16,0.92,0.71,0.38,0.47,0.6,0.42,0.89,0.43,1.03,0.72,0.9,1.21,1.49,0.79,0.61,0.71,0.9,-0.54,0.45,3.56,2.54,-0.34,-1.52,-0.02,1.21,-1.28,1.04,0.01,-0.89,-0.08,1.7,0.42,0.87,0.94,1.12,1.07,1.25,1.51,0.04,0.39,1.29,0.83,0.84,0.49,0.46,-0.07,0.87,0.27,0.87,0.5,0.29,0.8,0.65,0.35,0.49,0.77,0.97,0.59,0.46,0.95,0.93,0.46,1.05,1.54,0.98,0.08,-0.77,-0.37,0.8,-0.11,0.49,0.84,0.32,-0.28,0.39,0.54,-0.11,0.86,0.59,0.41,1.3,0.85,-0.08,0.99,1.68,0.42,-0.39,-1.12,0.57,0.7,0.43,0.56,0.63,1.34,0.51,0.72,0.41,1.59,-0.25,0.52,-1.91,-3.47,1.23,3.1,3.31,0.72,3.64,0.7,-1.82,3.44,1.34,1.08,1.57,1.11,1.2,-1.48,1.6,0.38,0.76,0.29,0.79,1.69,0.98,1.4,-0.54,2.16,-0.84,-0.92,0.92,0.47,-1.17,0.55,0.3,-0.11,0.79,0.42,-0.17,0.98,-0.65,1.05,1.34,0.5,0.1,1.19,0.14,-0.17,2.27,-0.27,1.09,1.42,0.19,1.05,-0.23,0.46,0.06,1.46,0.43,-0.61,1.02,-0.67,1.18,0.69,1.01,-0.62,0.66,0.68,0.52,0.46,0.96,-0.19,0.07,1.51,-0.18,0.64,0.22,-1.36,1.76,1.3,-0.17,0.61,-0.58,-2.72,1.0,0.49,-0.79,0.88,-0.32,-0.13,0.42,0.32,-0.07,0.74,0.06,0.56,0.62,-0.3,-0.69,0.18,-0.93,0.31,0.08,-0.15,0.31,0.81,0.59,-0.3,0.81,0.71,-0.2,0.41,0.37,0.58,0.27,-0.6,0.33,0.02,-0.12,-0.06,0.2,0.31,-0.04,-0.41,-0.45,-0.3,1.16,0.66,0.86,0.47,0.27,0.79,1.0,0.72,0.39,0.54,-0.05,0.29,0.43,0.52,-4.82,2.64,1.22,-0.24,0.63,0.85,-0.77,-0.16,0.95,0.41,0.48,-0.48,0.57,0.33,0.78,0.23,0.17,0.65,0.1,0.28,0.21,0.0,-1.14,-1.02,-0.2,-0.69,-1.57,0.25,1.05,-1.33,-1.59,0.06,0.65,-0.26,1.19,-1.86,0.71,0.72,1.08,0.29,0.43,0.49,-1.13,-2.05,2.97,1.72,0.07,0.34,0.85,-0.38,0.04,0.1,1.07,1.07,0.66,0.36,1.03,0.65,0.37,0.79,-0.16,0.66,-0.07,1.62,0.19,0.83,0.78,0.68,0.45,0.34],"cash":[0.26,4.67,-2.11,-2.84,2.65,1.89,-1.16,2.3,-0.26,-3.66,0.53,0.54,-0.76,0.53,-2.99,2.69,0.57,0.88,1.27,-0.18,-1.64,0.46,1.59,4.21,1.1,-0.84,-1.57,-0.64,1.05,-1.73,0.74,0.03,-1.31,-0.14,0.68,0.64,0.78,0.65,0.73,0.67,0.6,0.64,0.6,0.53,0.43,0.54,0.42,0.39,0.42,0.42,0.37,0.34,0.35,0.34,0.36,0.37,0.4,0.4,0.5,0.38,0.37,0.3,0.38,0.3,0.37,0.29,0.39,0.35,0.2,0.24,0.29,0.33,0.37,0.3,0.3,0.46,0.44,0.42,0.47,0.49,0.46,0.69,0.39,0.52,0.45,0.38,0.4,0.58,0.42,0.17,0.11,0.45,0.49,0.39,0.36,0.34,0.42,0.49,0.48,0.22,0.15,0.3,0.38,0.3,0.41,0.52,0.66,0.72,0.29,0.15,0.07,0.06,0.08,0.14,-0.05,0.08,0.1,0.06,0.05,0.06,0.18,0.13,0.09,0.17,0.16,0.11,0.12,0.22,0.03,0.24,0.19,0.11,0.13,0.08,0.05,0.25,0.29,0.22,0.27,0.39,0.27,0.35,0.22,0.3,0.26,0.18,0.15,0.22,0.29,0.21,0.34,0.08,0.2,0.22,0.16,0.2,0.15,0.13,0.13,0.15,0.28,0.11,0.12,0.08,0.17,0.13,0.09,0.05,0.06,0.13,0.07,0.04,0.12,0.0,0.16,0.18,0.04,0.03,0.0,0.0,0.04,0.05,0.0,0.03,-0.01,-0.03,0.03,0.03,0.01,-0.01,0.0,0.0,0.03,0.03,-0.01,0.0,0.01,0.03,-0.01,0.01,0.02,0.01,-0.03,0.03,0.01,0.02,0.03,0.03,0.02,0.01,0.02,0.01,0.01,0.03,0.01,0.01,0.01,0.0,0.01,0.01,0.0,0.01,0.02,0.01,0.03,-0.01,-0.02,-0.01,0.1,0.04,0.04,0.01,0.03,0.05,0.03,0.08,0.02,0.02,0.03,0.0,0.0,0.02,-0.05,0.2,0.04,0.02,0.02,0.01,0.01,0.01,0.0,0.04,0.05,-0.05,0.02,0.02,0.0,0.03,0.0,0.04,0.03,0.0,0.04,0.01,-0.17,0.03,-0.06,0.05,-0.06,0.09,0.04,0.09,0.04,0.19,0.24,0.18,0.26,0.06,0.48,0.38,0.34,0.36,0.43,0.46,0.33,0.45,0.56,0.36,0.45,0.37,0.33,0.28,0.36,0.47,0.41,0.35,0.4,0.38,0.37,0.45,0.59,0.45,0.36,0.38,0.49,0.43,0.55,0.5,0.32,0.29,0.34,0.39]};
+const HISTORY_YEARS = LAST_YEAR - FIRST_YEAR + 1;
+const MAX_YEARS = 50;
 
-    // המרה לאחוזים עשרוניים (חלוקה ב-100)
-    const yieldsLow = rawYieldsLow.map(y => y / 100);
-    const yieldsMedium = rawYieldsMedium.map(y => y / 100);
-    const yieldsHigh = rawYieldsHigh.map(y => y / 100);
+const TRACKS = [
+  {key:'stocks',  name:'מניות',        fund:'כלל · קופה 127', color:'var(--s-stocks)'},
+  {key:'general', name:'כללי',         fund:'כלל · קופה 456', color:'var(--s-general)'},
+  {key:'bonds',   name:'אשראי ואג״ח',  short:'אג״ח', fund:'כלל · קופה 117', color:'var(--s-bonds)'},
+  {key:'cash',    name:'כספי שקלי',    fund:'כלל · קופה 128', color:'var(--s-cash)'}
+];
 
-    function formatCurrency(amount) {
-        return amount.toLocaleString('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 });
+const ils = new Intl.NumberFormat('he-IL', {style:'currency', currency:'ILS', maximumFractionDigits:0});
+const intFmt = new Intl.NumberFormat('en-US', {maximumFractionDigits:0});
+const formatCurrency = v => ils.format(v);
+const pct = (v, digits = 2) => (v > 0 ? '+' : '') + (v * 100).toFixed(digits) + '%';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function calculateScenario(initialAmount, monthlyDeposit, years, managementFee, returns) {
+  if (![initialAmount, monthlyDeposit, managementFee].every(Number.isFinite) || initialAmount < 0 || monthlyDeposit < 0 || managementFee < 0 || managementFee > 1 || !Number.isInteger(years) || years < 1 || years > MAX_YEARS || returns.length !== HISTORY_YEARS * 12) throw new Error('Invalid inputs or data');
+  let currentAmount = initialAmount;
+  let netIndex = 1;
+  const yearlyResults = [];
+  const monthlyFee = managementFee / 12;
+  for (let y = 0; y < years; y++) {
+    let annualGross = 1;
+    for (let m = 0; m < 12; m++) {
+      const gross = 1 + returns[(y % HISTORY_YEARS) * 12 + m] / 100;
+      if (!Number.isFinite(gross) || gross <= 0) throw new Error('Invalid historical return');
+      annualGross *= gross;
+      netIndex *= gross * (1 - monthlyFee);
+      currentAmount = currentAmount * gross * (1 - monthlyFee) + monthlyDeposit;
     }
+    yearlyResults.push({year: FIRST_YEAR + (y % HISTORY_YEARS), cycle: Math.floor(y / HISTORY_YEARS) + 1, amount: currentAmount, actualYield: annualGross - 1, contributions: initialAmount + monthlyDeposit * 12 * (y + 1)});
+  }
+  const totalContributions = initialAmount + monthlyDeposit * 12 * years;
+  const worst = yearlyResults.reduce((a, b) => b.actualYield < a.actualYield ? b : a);
+  return {yearlyResults, finalAmount: currentAmount, totalInterest: currentAmount - totalContributions, totalContributions, annualizedNet: Math.pow(netIndex, 1 / years) - 1, worst};
+}
 
-    /**
-     * @param {Array} yieldsArray - מערך התשואות הספציפי למסלול
-     */
-    function calculateScenario(initialAmount, monthlyDeposit, years, managementFee, yieldsArray) {
-        let currentAmount = initialAmount;
-        let totalContributions = initialAmount;
-        const yearlyResults = [];
-        let totalAnnualYield = 0;
+/* ---------- Inputs ---------- */
+const $ = id => document.getElementById(id);
+const parseNum = s => Number(String(s).replace(/[,\s₪%]/g, ''));
 
-        // שנת התחלה: 1995 (אינדקס 0)
-        const startYearIndex = 0; 
+function formatMoneyInput(el) {
+  const caretDigits = el.value.slice(0, el.selectionStart ?? el.value.length).replace(/\D/g, '').length;
+  const digits = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  el.value = digits ? intFmt.format(Number(digits)) : '';
+  let pos = 0, seen = 0;
+  while (pos < el.value.length && seen < caretDigits) { if (/\d/.test(el.value[pos])) seen++; pos++; }
+  try { el.setSelectionRange(pos, pos); } catch (e) {}
+}
 
-        for (let year = 1; year <= years; year++) {
-            // כל שנה משתמשת בשנה ההיסטורית המקבילה, ללא מחזור מלאכותי של הסדרה.
-            const dataIndex = startYearIndex + year - 1;
-            const annualYieldForThisYear = yieldsArray[dataIndex];
-            
-            totalAnnualYield += annualYieldForThisYear;
+function readInputs() {
+  const ids = ['initialAmount', 'monthlyDeposit', 'managementFee', 'years'];
+  const raw = Object.fromEntries(ids.map(id => [id, $(id).value.trim()]));
+  const v = Object.fromEntries(ids.map(id => [id, parseNum(raw[id])]));
+  const bad = {
+    initialAmount: raw.initialAmount === '' || !Number.isFinite(v.initialAmount) || v.initialAmount < 0,
+    monthlyDeposit: raw.monthlyDeposit === '' || !Number.isFinite(v.monthlyDeposit) || v.monthlyDeposit < 0,
+    managementFee: raw.managementFee === '' || !Number.isFinite(v.managementFee) || v.managementFee < 0 || v.managementFee > 100,
+    years: raw.years === '' || !Number.isInteger(v.years) || v.years < 1 || v.years > MAX_YEARS
+  };
+  ids.forEach(id => $(id).setAttribute('aria-invalid', bad[id] ? 'true' : 'false'));
+  const msgs = [];
+  if (bad.initialAmount || bad.monthlyDeposit) msgs.push('סכומים חייבים להיות אפס או יותר');
+  if (bad.managementFee) msgs.push('דמי ניהול בין 0 ל-100 אחוז');
+  if (bad.years) msgs.push('מספר שנים שלם בין 1 ל-50');
+  $('formError').textContent = msgs.join(' · ');
+  return msgs.length ? null : v;
+}
 
-            // אותה שיטה כמו במפת החיסכון: המרה גאומטרית של תשואה שנתית
-            // וחישוב הפקדות בסוף חודש, לאחר התשואה ודמי הניהול.
-            const monthlyYield = Math.pow(1 + annualYieldForThisYear, 1 / 12) - 1;
-            const monthlyFee = managementFee / 12;
-            for (let month = 0; month < 12; month++) {
-                currentAmount *= (1 + monthlyYield) * (1 - monthlyFee);
-                currentAmount += monthlyDeposit;
-                totalContributions += monthlyDeposit;
-            }
+/* ---------- Render ---------- */
+let lastResults = null;
 
-            yearlyResults.push({ 
-                year, 
-                amount: currentAmount, 
-                actualYield: annualYieldForThisYear 
-            });
-        }
-        
-        const totalInterest = currentAmount - totalContributions;
-        const averageActualYield = totalAnnualYield / years;
+function renderTiles(results, inputs) {
+  const cycles = inputs.years > HISTORY_YEARS ? ` מעבר ל-${HISTORY_YEARS} שנים הרצף חוזר מ-${FIRST_YEAR}.` : '';
+  const endYear = FIRST_YEAR + Math.min(inputs.years, HISTORY_YEARS) - 1;
+  $('summaryDesc').textContent = `${inputs.years} שנים, החל מינואר ${FIRST_YEAR}${inputs.years <= HISTORY_YEARS ? ` ועד דצמבר ${endYear}` : ''}. סך ההפקדות ${formatCurrency(results[0].r.totalContributions)}.${cycles}`;
+  $('tiles').innerHTML = results.map(({t, r}) => `
+    <article class="tile" style="--c:${t.color}">
+      <div class="tile-head"><span class="swatch"></span><h3>${esc(t.name)}</h3></div>
+      <p class="final num">${formatCurrency(r.finalAmount)}</p>
+      <dl>
+        <dt>רווח/הפסד</dt><dd class="num ${r.totalInterest >= 0 ? 'gain' : 'loss'}">${formatCurrency(r.totalInterest)}</dd>
+        <dt>תשואה שנתית ממוצעת, נטו</dt><dd class="num">${pct(r.annualizedNet)}</dd>
+        <dt>השנה הגרועה (${r.worst.year})</dt><dd class="num ${r.worst.actualYield < 0 ? 'loss' : ''}">${pct(r.worst.actualYield, 1)}</dd>
+      </dl>
+    </article>`).join('');
+}
 
-        return { yearlyResults, finalAmount: currentAmount, totalInterest, totalContributions, averageActualYield };
-    }
+function renderLegend() {
+  $('legend').innerHTML = TRACKS.map(t => `<span><i style="--c:${t.color}"></i>${esc(t.name)}</span>`).join('') + '<span><i class="dash"></i>סך ההפקדות</span>';
+}
 
-    function displayResults(results, containerId) {
-        const { yearlyResults, finalAmount, totalInterest, totalContributions, averageActualYield } = results;
-        document.getElementById(containerId).classList.remove('hidden');
+function niceStep(max, target) {
+  const raw = max / target, pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / pow;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * pow;
+}
+const compact = v => v >= 1e6 ? '₪' + (+(v / 1e6).toFixed(v % 1e6 ? 1 : 0)) + 'M' : v >= 1e3 ? '₪' + Math.round(v / 1e3) + 'K' : '₪' + v;
+const yearLabel = r => r.cycle > 1 ? `${r.year} (מחזור ${r.cycle})` : String(r.year);
 
-        document.getElementById(`finalAmount-${containerId.split('-')[0]}`).textContent = formatCurrency(finalAmount);
-        document.getElementById(`totalContributions-${containerId.split('-')[0]}`).textContent = formatCurrency(totalContributions);
-        
-        const avgYieldEl = document.getElementById(`avgYield-${containerId.split('-')[0]}`);
-        if(avgYieldEl) {
-            avgYieldEl.textContent = (averageActualYield * 100).toFixed(2) + '%';
-            avgYieldEl.className = "font-bold " + (averageActualYield >= 0 ? "text-green-600" : "text-red-600");
-        }
-        
-        const interestEl = document.getElementById(`totalInterest-${containerId.split('-')[0]}`);
-        interestEl.textContent = formatCurrency(totalInterest);
-        interestEl.className = totalInterest >= 0 ? 'text-green-600 font-semibold' : 'text-red-600 font-semibold';
+function renderChart(results, inputs) {
+  const host = $('chart');
+  const W = Math.max(300, host.clientWidth);
+  const narrow = W < 560;
+  const H = narrow ? 300 : 380;
+  const m = {top: 14, right: narrow ? 72 : 104, bottom: 30, left: narrow ? 46 : 58};
+  const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
+  const n = inputs.years;
+  const contribution = [inputs.initialAmount, ...results[0].r.yearlyResults.map(y => y.contributions)];
+  const series = results.map(({t, r}) => ({t, pts: [inputs.initialAmount, ...r.yearlyResults.map(y => y.amount)]}));
+  const maxV = Math.max(...series.flatMap(s => s.pts), ...contribution, 1);
+  const step = niceStep(maxV, narrow ? 4 : 5);
+  const yMax = Math.ceil(maxV / step) * step;
+  const x = i => m.left + (n ? i / n : 0) * iw;
+  const y = v => m.top + ih - (v / yMax) * ih;
+  const path = pts => pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
 
-        const resultsTableBody = document.getElementById(`resultsTableBody-${containerId.split('-')[0]}`);
-        resultsTableBody.innerHTML = '';
-        
-        yearlyResults.forEach(result => {
-            const row = document.createElement('tr');
-            const yieldPercent = result.actualYield * 100;
-            const yieldClass = yieldPercent >= 0 ? 'positive-yield' : 'negative-yield';
-            
-            if (result.actualYield < -0.05) {
-                row.className = "bg-red-50";
-            }
+  let grid = '';
+  for (let v = 0; v <= yMax + 1e-6; v += step) {
+    grid += `<line x1="${m.left}" x2="${m.left + iw}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.left - 8}" y="${y(v) + 4}" text-anchor="end">${compact(v)}</text>`;
+  }
+  const xStep = Math.max(1, Math.ceil(n / (narrow ? 5 : 9)));
+  let xt = '';
+  for (let i = n % xStep || xStep; i <= n; i += xStep) {
+    xt += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${results[0].r.yearlyResults[i - 1].year}</text>`;
+  }
 
-            row.innerHTML = `
-                <td class="text-gray-600 font-medium border-b">${result.year}</td>
-                <td class="${yieldClass} border-b" style="direction:ltr; text-align:right;">${yieldPercent.toFixed(2)}%</td>
-                <td class="text-gray-800 font-semibold border-b">${formatCurrency(result.amount)}</td>
-            `;
-            resultsTableBody.appendChild(row);
-        });
-    }
+  let cycleMarks = '';
+  for (let k = HISTORY_YEARS; k < n; k += HISTORY_YEARS) {
+    cycleMarks += `<line x1="${x(k)}" x2="${x(k)}" y1="${m.top}" y2="${m.top + ih}" stroke="#b8c5d0" stroke-dasharray="3 4"/><text x="${x(k) + 5}" y="${m.top + 12}" text-anchor="start">מחזור ${k / HISTORY_YEARS + 1}</text>`;
+  }
 
-    function calculateAllScenarios() {
-        const initialAmount = parseFloat(document.getElementById('initialAmount').value) || 0;
-        const monthlyDeposit = parseFloat(document.getElementById('monthlyDeposit').value) || 0;
-        const managementFee = parseFloat(document.getElementById('managementFee').value) / 100 || 0;
-        const years = parseInt(document.getElementById('years').value, 10) || 1;
+  // End labels with simple collision avoidance
+  const ends = series.map(s => ({name: narrow && s.t.short ? s.t.short : s.t.name, c: s.t.color, y: y(s.pts[n])})).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+  const over = ends.length ? ends[ends.length - 1].y - (m.top + ih) : 0;
+  if (over > 0) ends.forEach(e => e.y -= over);
+  const labels = ends.map(e => `<circle cx="${x(n) + 8}" cy="${e.y}" r="3.5" fill="${e.c}"/><text class="end-label" x="${x(n) + 15}" y="${e.y + 4}" text-anchor="start">${esc(e.name)}</text>`).join('');
 
-        if (!Number.isInteger(years) || years < 1 || years > rawYieldsLow.length) {
-            alert('יש לבחור תקופה של שנה עד 30 שנה, בהתאם לנתונים ההיסטוריים הזמינים.');
-            return;
-        }
+  const svg = `
+  <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="גרף הצבירה בארבעת המסלולים לאורך ${n} שנים">
+    <g class="grid">${grid}</g>
+    <line x1="${m.left}" x2="${m.left + iw}" y1="${m.top + ih}" y2="${m.top + ih}" stroke="#c9d5de"/>
+    ${xt}
+    ${cycleMarks}
+    <path d="${path(contribution)}" fill="none" stroke="#8a99a8" stroke-width="1.5" stroke-dasharray="4 3"/>
+    ${series.map(s => `<path d="${path(s.pts)}" fill="none" stroke="${s.t.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
+    ${labels}
+    <g id="hover" style="display:none">
+      <line id="hoverLine" y1="${m.top}" y2="${m.top + ih}" stroke="#9fb0bf" stroke-width="1"/>
+      ${series.map((s, k) => `<circle id="hoverDot${k}" r="4.5" fill="${s.t.color}" stroke="#fff" stroke-width="2"/>`).join('')}
+    </g>
+    <rect id="hit" x="${m.left}" y="${m.top}" width="${iw + 10}" height="${ih}" fill="transparent"/>
+  </svg>`;
+  const tip = $('tooltip');
+  host.innerHTML = svg;
+  host.appendChild(tip);
+  tip.classList.remove('show');
 
-        const resultsLowRisk = calculateScenario(initialAmount, monthlyDeposit, years, managementFee, yieldsLow);
-        const resultsMediumRisk = calculateScenario(initialAmount, monthlyDeposit, years, managementFee, yieldsMedium);
-        const resultsHighRisk = calculateScenario(initialAmount, monthlyDeposit, years, managementFee, yieldsHigh);
+  const hit = host.querySelector('#hit'), hover = host.querySelector('#hover'), line = host.querySelector('#hoverLine');
+  const show = clientX => {
+    const box = host.querySelector('svg').getBoundingClientRect();
+    const px = (clientX - box.left) * (W / box.width);
+    const i = Math.max(0, Math.min(n, Math.round((px - m.left) / iw * n)));
+    hover.style.display = '';
+    line.setAttribute('x1', x(i)); line.setAttribute('x2', x(i));
+    series.forEach((s, k) => { const d = host.querySelector('#hoverDot' + k); d.setAttribute('cx', x(i)); d.setAttribute('cy', y(s.pts[i])); });
+    const title = i === 0 ? `תחילת ${FIRST_YEAR}` : `סוף ${yearLabel(results[0].r.yearlyResults[i - 1])}`;
+    const rows = series.map(s => ({s, v: s.pts[i]})).sort((a, b) => b.v - a.v)
+      .map(({s, v}) => `<div class="row"><span><span class="swatch" style="--c:${s.t.color}"></span>${esc(s.t.name)}</span><span class="num">${formatCurrency(v)}</span></div>`).join('');
+    tip.innerHTML = `<b>${title}</b>${rows}<div class="row"><span>סך ההפקדות</span><span class="num">${formatCurrency(contribution[i])}</span></div>`;
+    const scale = box.width / W;
+    const tipW = tip.offsetWidth;
+    let left = x(i) * scale + 14;
+    if (left + tipW > box.width) left = x(i) * scale - tipW - 14;
+    tip.style.left = Math.max(0, left) + 'px';
+    tip.classList.add('show');
+  };
+  const hide = () => { hover.style.display = 'none'; tip.classList.remove('show'); };
+  hit.addEventListener('pointermove', e => show(e.clientX));
+  hit.addEventListener('pointerdown', e => show(e.clientX));
+  hit.addEventListener('pointerleave', hide);
+}
 
-        const rc = document.getElementById('results-container');
-        document.getElementById('results-heading').classList.remove('hidden');
-        rc.classList.remove('hidden');
-        rc.style.display = 'grid';
-        displayResults(resultsLowRisk, 'pessimistic-scenario');
-        displayResults(resultsMediumRisk, 'realistic-scenario');
-        displayResults(resultsHighRisk, 'optimistic-scenario');
-    }
+function renderTable(results) {
+  $('tableHead').innerHTML = `<tr><th>שנה</th>${results.map(({t}) => `<th><span class="swatch" style="--c:${t.color}"></span>${esc(t.name)}</th>`).join('')}</tr>`;
+  const rows = results[0].r.yearlyResults.map((yr, i) => {
+    const cells = results.map(({r}) => {
+      const row = r.yearlyResults[i];
+      const neg = row.actualYield < 0;
+      return `<td class="${neg ? 'neg' : ''}"><span class="amt num">${formatCurrency(row.amount)}</span><span class="yld num ${neg ? 'loss' : 'gain'}">${pct(row.actualYield)}</span></td>`;
+    }).join('');
+    return `<tr><td class="year">${yr.year}${yr.cycle > 1 ? `<span class="cycle">מחזור ${yr.cycle}</span>` : ''}</td>${cells}</tr>`;
+  });
+  $('tableBody').innerHTML = rows.join('');
+}
 
-    document.getElementById('calculateBtn').addEventListener('click', calculateAllScenarios);
+function update() {
+  const inputs = readInputs();
+  if (!inputs) return;
+  const results = TRACKS.map(t => ({t, r: calculateScenario(inputs.initialAmount, inputs.monthlyDeposit, inputs.years, inputs.managementFee / 100, monthlyReturns[t.key])}));
+  lastResults = {results, inputs};
+  renderTiles(results, inputs);
+  renderChart(results, inputs);
+  renderTable(results);
+}
+
+document.querySelectorAll('[data-money]').forEach(el => el.addEventListener('input', () => formatMoneyInput(el)));
+$('calcForm').addEventListener('input', update);
+$('calcForm').addEventListener('submit', e => e.preventDefault());
+let resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => lastResults && renderChart(lastResults.results, lastResults.inputs), 120); });
+renderLegend();
+update();
 </script>
-
 </body>
 </html>
