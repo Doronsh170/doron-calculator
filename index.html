@@ -56,6 +56,7 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.25;letter-spacing:-1px;margin-bo
 .tile dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:0;font-size:12px;border-top:1px solid var(--soft);padding-top:9px}
 .tile dt{color:var(--muted)}
 .tile dd{margin:0;font-weight:700;text-align:left}
+.tile dt.grp{grid-column:1/-1;color:var(--ink);font-weight:500;margin-top:4px}
 .gain{color:var(--gain)}.loss{color:var(--loss)}
 
 /* Chart */
@@ -78,12 +79,10 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.25;letter-spacing:-1px;margin-bo
 .chart-note{font-size:11px;color:var(--muted);margin-top:8px}
 
 /* Yearly table */
-details.yearly{margin-top:0}
-details.yearly summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:16px}
-details.yearly summary::-webkit-details-marker{display:none}
-details.yearly summary::after{content:"+";font-size:22px;line-height:1;color:var(--brand);font-weight:400}
-details.yearly[open] summary::after{content:"−"}
-details.yearly summary:focus-visible{outline:3px solid #2d6fba;outline-offset:4px;border-radius:6px}
+.jump{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:11px 20px;border-radius:11px;background:var(--brand);color:#fff;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 3px 8px #07795c15}
+.jump:hover{background:#06654d}
+.jump:focus-visible{outline:3px solid #2d6fba;outline-offset:3px}
+#yearly{scroll-margin-top:16px}
 .table-wrap{margin-top:16px;overflow:auto;max-height:560px;border:1px solid #e6ecf1;border-radius:10px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{padding:9px 12px;text-align:right;white-space:nowrap}
@@ -96,7 +95,10 @@ td .amt{display:block;font-weight:700}
 td .yld{display:block;font-size:11px}
 td.neg{background:var(--loss-tint)!important}
 tbody tr:hover td{background:#eff5f8}
-.cycle{font-size:11px;color:var(--muted);margin-right:4px}
+.cycle{display:block;font-size:11px;color:var(--muted)}
+th:first-child,td.year{position:sticky;right:0;z-index:2;box-shadow:-1px 0 0 var(--line)}
+th:first-child{z-index:3}
+.scroll-hint{display:none;font-size:12px;color:var(--muted);margin-top:8px}
 
 .legal-footer{font-size:11px;color:#637386;line-height:1.9;border-top:1px solid var(--line);margin-top:26px;padding:18px 4px}
 .legal-footer strong{color:#3d5064}
@@ -118,7 +120,9 @@ tbody tr:hover td{background:#eff5f8}
   .tile .final{font-size:20px}
   .tile dl{grid-template-columns:1fr;gap:0}
   .tile dd{text-align:right;margin-bottom:4px}
+  .tile dt.grp{margin-bottom:2px}
   th,td{padding:8px 9px}
+  .scroll-hint{display:block}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(forced-colors:active){.tile::before,.swatch,.legend i{forced-color-adjust:none}}
@@ -153,11 +157,11 @@ tbody tr:hover td{background:#eff5f8}
     </div>
     <div class="field">
       <label for="years">מספר שנים</label>
-      <input id="years" type="text" inputmode="numeric" autocomplete="off" value="26">
+      <input id="years" type="text" inputmode="numeric" autocomplete="off" value="27">
     </div>
   </form>
   <div class="form-foot">
-    <span>נתוני תשואה חודשיים מגמל פרו (מבוסס גמל נט), 2000 עד 2025. ביצועי עבר אינם מעידים על תשואות בעתיד.</span>
+    <span>נתוני תשואה חודשיים מגמל נט, ינואר 1999 עד אוקטובר 2026. ביצועי עבר אינם מעידים על תשואות בעתיד.</span>
     <span id="formError" class="form-error" role="alert"></span>
   </div>
 </section>
@@ -166,6 +170,7 @@ tbody tr:hover td{background:#eff5f8}
   <h2 id="summary-title">ארבעה מסלולי השקעה, מבט אחד</h2>
   <p class="panel-desc" id="summaryDesc"></p>
   <div class="tiles" id="tiles"></div>
+  <a class="jump" href="#yearly">לפירוט שנה אחר שנה ↓</a>
 </section>
 
 <section class="panel chart-panel" aria-labelledby="chart-title">
@@ -177,39 +182,43 @@ tbody tr:hover td{background:#eff5f8}
   <p class="chart-note">הסכומים בסוף כל שנה, לאחר דמי ניהול ולפני מס, בערכים נומינליים.</p>
 </section>
 
-<section class="panel">
-  <details class="yearly" id="yearly">
-    <summary><span>טבלת השוואה לפי שנה</span></summary>
+<section class="panel" id="yearly" aria-labelledby="yearly-title">
+  <h2 id="yearly-title">פירוט שנה אחר שנה</h2>
+  <p class="panel-desc">הסכום המצטבר בסוף כל שנה בכל מסלול, ומתחתיו תשואת המסלול באותה שנה.</p>
+  <p class="scroll-hint">← גוללים הצידה לשאר המסלולים</p>
     <div class="table-wrap">
       <table>
         <thead id="tableHead"></thead>
         <tbody id="tableBody"></tbody>
       </table>
     </div>
-  </details>
 </section>
 
 <footer class="legal-footer">
-  <p><strong>מקור הנתונים:</strong> תשואות חודשיות ברוטו של ארבע קופות גמל של כלל (127 מניות, 456 כללי, 117 אשראי ואג״ח, 128 כספי שקלי), כפי שדווחו לגמל נט. כל קופה מייצגת את מסלול ההשקעה שלה; התשואות הן של הקופה עצמה ולא ממוצע הענף. הסימולציה מתחילה בינואר 2000; ההפקדות בסוף כל חודש; דמי הניהול השנתיים מחולקים ל-12 ונגבים מהצבירה. דמי ניהול מהפקדה, מס ואינפלציה אינם נכללים.</p>
-  <p style="margin-top:8px"><strong>גילוי נאות:</strong> המחשבון נועד למטרות הדגמה וחינוך פיננסי בלבד. התוצאות מבוססות על נתוני תשואה היסטוריים לשנים 2000 עד 2025. בתקופות של יותר מ-26 שנים רצף התשואות חוזר על עצמו, ואין לראות בכך נתונים היסטוריים נוספים. התוצאות אינן מהוות תחזית, הבטחה או התחייבות לתשואה עתידית כלשהי, וביצועי עבר אינם ערובה לביצועים עתידיים. החישובים אינם מביאים בחשבון את מצבו הפיננסי האישי של המשתמש, מטרות ההשקעה, אופק ההשקעה, רמת הסיכון המתאימה לו, חבות המס הרלוונטית, עלויות עסקה או כל גורם אישי אחר. אין לראות בתוצאות המחשבון משום ייעוץ השקעות, ייעוץ פנסיוני, ייעוץ מס או כל ייעוץ פיננסי אחר. השימוש במידע המוצג הינו באחריות המשתמש בלבד. לפני כל החלטת השקעה מומלץ להתייעץ עם יועץ השקעות מורשה בעל רישיון כדין. ט.ל.ח.</p>
+  <p><strong>מקור הנתונים:</strong> תשואות חודשיות ברוטו כפי שדווחו לגמל נט, מתחילת הדיווח בינואר 1999 ועד אוקטובר 2026. נבחרו ארבע קופות מייצגות מארבעה מסלולי השקעה שונים.</p>
+  <p style="margin-top:8px"><strong>גילוי נאות:</strong> המחשבון נועד למטרות הדגמה וחינוך פיננסי בלבד. התוצאות מבוססות על נתוני תשואה היסטוריים מינואר 1999 עד אוקטובר 2026. בתקופות ארוכות יותר רצף התשואות חוזר על עצמו מינואר 1999, ואין לראות בכך נתונים היסטוריים נוספים. התוצאות אינן מהוות תחזית, הבטחה או התחייבות לתשואה עתידית כלשהי, וביצועי עבר אינם ערובה לביצועים עתידיים. החישובים אינם מביאים בחשבון את מצבו הפיננסי האישי של המשתמש, מטרות ההשקעה, אופק ההשקעה, רמת הסיכון המתאימה לו, חבות המס הרלוונטית, עלויות עסקה או כל גורם אישי אחר. אין לראות בתוצאות המחשבון משום ייעוץ השקעות, ייעוץ פנסיוני, ייעוץ מס או כל ייעוץ פיננסי אחר. השימוש במידע המוצג הינו באחריות המשתמש בלבד. לפני כל החלטת השקעה מומלץ להתייעץ עם יועץ השקעות מורשה בעל רישיון כדין. ט.ל.ח.</p>
   <p class="credit">מאת דורון שרייבמן</p>
 </footer>
 </div>
 
 <script>
-// Monthly gross nominal returns (%), Gemel-Pro snapshot 2026-10.
-// Complete calendar years 2000-2025; the sequence repeats for longer simulations.
-const FIRST_YEAR = 2000;
-const LAST_YEAR = 2025;
-const monthlyReturns = {"stocks":[-0.08,4.73,-1.98,-3.03,2.81,1.88,-1.86,3.29,-0.64,-6.49,0.57,0.48,-2.5,0.57,-6.48,4.65,0.18,0.65,2.18,-1.15,-3.81,0.74,3.18,5.73,0.35,-2.32,-3.16,-1.74,1.26,-2.66,1.06,0.05,-3.25,-2.01,5.52,-2.35,-1.07,1.37,2.86,6.95,5.73,2.98,-3.49,-0.78,2.57,4.94,3.4,2.66,0.79,0.6,1.02,0.88,0.63,2.61,-3.72,-3.45,2.96,-1.37,7.51,8.56,1.85,1.69,-0.88,2.25,3.44,-6.71,5.48,3.72,5.19,1.45,2.12,4.17,2.22,-3.63,2.93,6.35,-1.11,-7.74,2.22,0.0,3.99,8.05,3.64,-0.54,3.58,1.89,2.68,7.04,5.65,-1.71,-0.97,-5.56,7.46,8.14,-5.03,0.64,-13.17,2.53,-9.71,6.83,3.61,-6.63,-4.37,-3.15,-12.37,-19.54,-6.43,-4.15,5.08,-1.26,8.9,15.26,9.78,1.13,10.18,1.11,3.58,3.79,3.57,5.13,-0.09,3.3,4.7,-2.93,-8.85,-2.37,5.44,0.49,6.98,4.86,-1.19,6.73,-1.31,-0.73,0.86,-0.72,-3.4,-3.52,-1.38,-10.62,-5.43,6.83,-4.39,-0.4,4.16,-1.37,3.43,1.21,-8.61,-2.31,0.64,1.91,5.59,2.78,3.13,-0.15,2.51,2.87,1.8,-0.16,4.2,-3.03,3.69,-1.03,5.67,2.39,3.22,0.47,-2.31,3.77,2.1,-1.36,1.52,-0.47,-1.15,2.2,1.27,-2.38,2.86,-2.84,0.05,5.63,2.84,0.89,1.73,-2.8,3.13,-5.39,-4.69,5.84,0.3,-2.4,-4.49,-2.41,3.27,1.18,0.44,-2.46,4.77,0.59,-0.93,-0.15,1.63,1.98,0.66,2.12,0.39,1.27,2.29,-0.57,1.84,-0.55,1.48,2.62,1.38,1.43,4.2,-3.35,-2.14,1.52,1.22,-0.53,3.16,2.24,0.44,-5.48,1.83,-7.04,6.27,2.27,0.84,3.49,-3.64,4.08,1.02,-2.37,2.72,2.69,2.25,1.85,0.2,-6.29,-18.48,8.76,2.16,0.42,5.0,4.87,-3.08,1.02,11.77,5.5,2.12,2.5,1.95,3.67,2.22,0.31,-0.47,2.46,-1.87,5.13,-0.86,3.5,-2.71,-0.05,1.48,-2.32,-4.62,-5.75,6.01,-0.74,-7.95,4.43,1.84,-4.14,3.1,-3.11,-0.65,2.92,-0.42,3.1,4.87,-1.96,-1.33,-5.83,5.49,4.42,-0.19,4.84,3.92,-3.07,1.81,1.34,1.75,1.38,2.64,0.64,3.25,0.96,3.04,-0.98,-3.34,0.97,5.65,6.0,1.78,1.26,3.84,2.69,1.89,2.06],"general":[0.76,6.34,-2.73,-2.04,2.08,1.64,-0.81,2.28,-0.56,-4.81,-0.26,0.27,0.3,-0.44,-1.98,2.71,0.99,0.72,0.78,-0.52,-1.38,0.26,1.57,4.45,1.61,-1.07,-1.95,-0.74,1.47,-1.83,0.82,0.07,-1.86,-0.68,3.44,-0.6,0.29,1.14,1.67,3.0,2.74,1.67,-0.83,-0.12,1.45,2.24,1.8,1.3,0.99,0.39,0.94,0.63,0.73,1.08,-0.44,-0.13,0.75,0.2,1.45,1.88,1.48,1.01,0.06,1.71,1.63,-0.79,2.26,2.01,2.34,0.45,0.38,0.84,1.68,-0.39,0.91,1.98,-0.45,-2.23,0.85,0.72,0.23,2.78,1.03,-0.22,2.23,0.8,0.52,2.54,2.38,0.41,-0.34,-2.97,1.93,2.57,-1.8,0.53,-3.89,1.49,-2.6,2.21,1.37,-0.93,-1.13,-0.44,-5.72,-8.55,-2.98,0.41,5.53,0.63,3.87,4.96,2.32,2.78,3.68,1.97,0.78,2.26,2.45,1.04,1.21,1.54,2.28,-1.13,-2.38,0.53,2.35,1.11,2.14,3.05,-0.61,1.87,0.67,0.12,-0.18,-0.04,-1.0,-1.43,-0.23,-4.02,-2.39,3.16,-1.84,0.43,2.56,0.42,0.95,1.08,-2.81,-0.65,2.17,0.6,2.24,1.81,1.05,0.69,1.03,1.16,0.44,1.17,1.5,-1.58,1.85,-0.49,2.06,1.5,1.67,0.04,-0.27,1.75,0.93,-0.11,1.14,-0.16,-0.41,1.82,0.22,-0.22,1.44,-1.56,0.98,2.86,1.09,0.63,0.42,-2.62,1.55,-1.81,-2.08,2.73,-0.1,-0.82,-1.48,-0.85,0.97,0.94,0.31,-0.41,1.82,-0.05,-0.68,0.13,0.24,0.81,0.25,0.59,0.38,0.87,1.22,-0.47,1.3,0.27,0.4,1.13,0.88,0.69,1.58,-1.17,-0.43,0.67,0.27,-0.05,1.38,1.0,0.17,-1.83,0.41,-2.55,2.8,1.21,0.76,1.62,-1.18,1.9,0.73,-0.35,1.17,1.33,0.89,0.99,0.21,-2.14,-9.09,4.53,1.35,-0.14,2.3,2.39,-1.4,0.43,5.29,2.59,1.46,1.27,1.8,1.9,1.62,0.25,0.09,1.66,-0.5,2.37,0.01,1.78,-1.44,-0.18,0.63,-0.92,-2.42,-2.21,3.27,-1.2,-3.79,1.69,0.89,-1.49,1.81,-1.69,0.04,1.58,0.54,1.41,2.28,-0.41,-1.09,-3.02,3.2,2.58,-0.11,2.21,2.32,-1.51,0.77,0.78,1.59,1.1,1.67,0.43,1.99,0.72,1.34,0.07,-1.07,1.01,2.43,3.72,0.9,1.03,2.12,1.52,1.38,1.23],"bonds":[0.33,0.6,1.1,0.16,0.92,0.71,0.38,0.47,0.6,0.42,0.89,0.43,1.03,0.72,0.9,1.21,1.49,0.79,0.61,0.71,0.9,-0.54,0.45,3.56,2.54,-0.34,-1.52,-0.02,1.21,-1.28,1.04,0.01,-0.89,-0.08,1.7,0.42,0.87,0.94,1.12,1.07,1.25,1.51,0.04,0.39,1.29,0.83,0.84,0.49,0.46,-0.07,0.87,0.27,0.87,0.5,0.29,0.8,0.65,0.35,0.49,0.77,0.97,0.59,0.46,0.95,0.93,0.46,1.05,1.54,0.98,0.08,-0.77,-0.37,0.8,-0.11,0.49,0.84,0.32,-0.28,0.39,0.54,-0.11,0.86,0.59,0.41,1.3,0.85,-0.08,0.99,1.68,0.42,-0.39,-1.12,0.57,0.7,0.43,0.56,0.63,1.34,0.51,0.72,0.41,1.59,-0.25,0.52,-1.91,-3.47,1.23,3.1,3.31,0.72,3.64,0.7,-1.82,3.44,1.34,1.08,1.57,1.11,1.2,-1.48,1.6,0.38,0.76,0.29,0.79,1.69,0.98,1.4,-0.54,2.16,-0.84,-0.92,0.92,0.47,-1.17,0.55,0.3,-0.11,0.79,0.42,-0.17,0.98,-0.65,1.05,1.34,0.5,0.1,1.19,0.14,-0.17,2.27,-0.27,1.09,1.42,0.19,1.05,-0.23,0.46,0.06,1.46,0.43,-0.61,1.02,-0.67,1.18,0.69,1.01,-0.62,0.66,0.68,0.52,0.46,0.96,-0.19,0.07,1.51,-0.18,0.64,0.22,-1.36,1.76,1.3,-0.17,0.61,-0.58,-2.72,1.0,0.49,-0.79,0.88,-0.32,-0.13,0.42,0.32,-0.07,0.74,0.06,0.56,0.62,-0.3,-0.69,0.18,-0.93,0.31,0.08,-0.15,0.31,0.81,0.59,-0.3,0.81,0.71,-0.2,0.41,0.37,0.58,0.27,-0.6,0.33,0.02,-0.12,-0.06,0.2,0.31,-0.04,-0.41,-0.45,-0.3,1.16,0.66,0.86,0.47,0.27,0.79,1.0,0.72,0.39,0.54,-0.05,0.29,0.43,0.52,-4.82,2.64,1.22,-0.24,0.63,0.85,-0.77,-0.16,0.95,0.41,0.48,-0.48,0.57,0.33,0.78,0.23,0.17,0.65,0.1,0.28,0.21,0.0,-1.14,-1.02,-0.2,-0.69,-1.57,0.25,1.05,-1.33,-1.59,0.06,0.65,-0.26,1.19,-1.86,0.71,0.72,1.08,0.29,0.43,0.49,-1.13,-2.05,2.97,1.72,0.07,0.34,0.85,-0.38,0.04,0.1,1.07,1.07,0.66,0.36,1.03,0.65,0.37,0.79,-0.16,0.66,-0.07,1.62,0.19,0.83,0.78,0.68,0.45,0.34],"cash":[0.26,4.67,-2.11,-2.84,2.65,1.89,-1.16,2.3,-0.26,-3.66,0.53,0.54,-0.76,0.53,-2.99,2.69,0.57,0.88,1.27,-0.18,-1.64,0.46,1.59,4.21,1.1,-0.84,-1.57,-0.64,1.05,-1.73,0.74,0.03,-1.31,-0.14,0.68,0.64,0.78,0.65,0.73,0.67,0.6,0.64,0.6,0.53,0.43,0.54,0.42,0.39,0.42,0.42,0.37,0.34,0.35,0.34,0.36,0.37,0.4,0.4,0.5,0.38,0.37,0.3,0.38,0.3,0.37,0.29,0.39,0.35,0.2,0.24,0.29,0.33,0.37,0.3,0.3,0.46,0.44,0.42,0.47,0.49,0.46,0.69,0.39,0.52,0.45,0.38,0.4,0.58,0.42,0.17,0.11,0.45,0.49,0.39,0.36,0.34,0.42,0.49,0.48,0.22,0.15,0.3,0.38,0.3,0.41,0.52,0.66,0.72,0.29,0.15,0.07,0.06,0.08,0.14,-0.05,0.08,0.1,0.06,0.05,0.06,0.18,0.13,0.09,0.17,0.16,0.11,0.12,0.22,0.03,0.24,0.19,0.11,0.13,0.08,0.05,0.25,0.29,0.22,0.27,0.39,0.27,0.35,0.22,0.3,0.26,0.18,0.15,0.22,0.29,0.21,0.34,0.08,0.2,0.22,0.16,0.2,0.15,0.13,0.13,0.15,0.28,0.11,0.12,0.08,0.17,0.13,0.09,0.05,0.06,0.13,0.07,0.04,0.12,0.0,0.16,0.18,0.04,0.03,0.0,0.0,0.04,0.05,0.0,0.03,-0.01,-0.03,0.03,0.03,0.01,-0.01,0.0,0.0,0.03,0.03,-0.01,0.0,0.01,0.03,-0.01,0.01,0.02,0.01,-0.03,0.03,0.01,0.02,0.03,0.03,0.02,0.01,0.02,0.01,0.01,0.03,0.01,0.01,0.01,0.0,0.01,0.01,0.0,0.01,0.02,0.01,0.03,-0.01,-0.02,-0.01,0.1,0.04,0.04,0.01,0.03,0.05,0.03,0.08,0.02,0.02,0.03,0.0,0.0,0.02,-0.05,0.2,0.04,0.02,0.02,0.01,0.01,0.01,0.0,0.04,0.05,-0.05,0.02,0.02,0.0,0.03,0.0,0.04,0.03,0.0,0.04,0.01,-0.17,0.03,-0.06,0.05,-0.06,0.09,0.04,0.09,0.04,0.19,0.24,0.18,0.26,0.06,0.48,0.38,0.34,0.36,0.43,0.46,0.33,0.45,0.56,0.36,0.45,0.37,0.33,0.28,0.36,0.47,0.41,0.35,0.4,0.38,0.37,0.45,0.59,0.45,0.36,0.38,0.49,0.43,0.55,0.5,0.32,0.29,0.34,0.39]};
-const HISTORY_YEARS = LAST_YEAR - FIRST_YEAR + 1;
+// Monthly gross nominal returns (%) from Gemel Net, January 1999 to October 2026.
+// Fund 456 is missing November 1999; filled with the general-track median for that month (1.94%).
+// Longer simulations repeat the sequence from January 1999.
+const FIRST_YEAR = 1999;
+const monthlyReturns = {"stocks":[-0.34,0.5,3.61,2.43,1.67,2.97,0.49,-0.81,1.0,0.34,2.49,3.26,-0.08,4.73,-1.98,-3.03,2.81,1.88,-1.86,3.29,-0.64,-6.49,0.57,0.48,-2.5,0.57,-6.48,4.65,0.18,0.65,2.18,-1.15,-3.81,0.74,3.18,5.73,0.35,-2.32,-3.16,-1.74,1.26,-2.66,1.06,0.05,-3.25,-2.01,5.52,-2.35,-1.07,1.37,2.86,6.95,5.73,2.98,-3.49,-0.78,2.57,4.94,3.4,2.66,0.79,0.6,1.02,0.88,0.63,2.61,-3.72,-3.45,2.96,-1.37,7.51,8.56,1.85,1.69,-0.88,2.25,3.44,-6.71,5.48,3.72,5.19,1.45,2.12,4.17,2.22,-3.63,2.93,6.35,-1.11,-7.74,2.22,0.0,3.99,8.05,3.64,-0.54,3.58,1.89,2.68,7.04,5.65,-1.71,-0.97,-5.56,7.46,8.14,-5.03,0.64,-13.17,2.53,-9.71,6.83,3.61,-6.63,-4.37,-3.15,-12.37,-19.54,-6.43,-4.15,5.08,-1.26,8.9,15.26,9.78,1.13,10.18,1.11,3.58,3.79,3.57,5.13,-0.09,3.3,4.7,-2.93,-8.85,-2.37,5.44,0.49,6.98,4.86,-1.19,6.73,-1.31,-0.73,0.86,-0.72,-3.4,-3.52,-1.38,-10.62,-5.43,6.83,-4.39,-0.4,4.16,-1.37,3.43,1.21,-8.61,-2.31,0.64,1.91,5.59,2.78,3.13,-0.15,2.51,2.87,1.8,-0.16,4.2,-3.03,3.69,-1.03,5.67,2.39,3.22,0.47,-2.31,3.77,2.1,-1.36,1.52,-0.47,-1.15,2.2,1.27,-2.38,2.86,-2.84,0.05,5.63,2.84,0.89,1.73,-2.8,3.13,-5.39,-4.69,5.84,0.3,-2.4,-4.49,-2.41,3.27,1.18,0.44,-2.46,4.77,0.59,-0.93,-0.15,1.63,1.98,0.66,2.12,0.39,1.27,2.29,-0.57,1.84,-0.55,1.48,2.62,1.38,1.43,4.2,-3.35,-2.14,1.52,1.22,-0.53,3.16,2.24,0.44,-5.48,1.83,-7.04,6.27,2.27,0.84,3.49,-3.64,4.08,1.02,-2.37,2.72,2.69,2.25,1.85,0.2,-6.29,-18.48,8.76,2.16,0.42,5.0,4.87,-3.08,1.02,11.77,5.5,2.12,2.5,1.95,3.67,2.22,0.31,-0.47,2.46,-1.87,5.13,-0.86,3.5,-2.71,-0.05,1.48,-2.32,-4.62,-5.75,6.01,-0.74,-7.95,4.43,1.84,-4.14,3.1,-3.11,-0.65,2.92,-0.42,3.1,4.87,-1.96,-1.33,-5.83,5.49,4.42,-0.19,4.84,3.92,-3.07,1.81,1.34,1.75,1.38,2.64,0.64,3.25,0.96,3.04,-0.98,-3.34,0.97,5.65,6.0,1.78,1.26,3.84,2.69,1.89,2.06,5.42,1.58,-4.82,8.58,4.41,-2.2,-1.52,2.01,0.5,-1.3],"general":[-0.11,1.19,2.97,2.24,1.4,1.53,1.37,-0.2,1.07,1.0,1.94,3.72,0.76,6.34,-2.73,-2.04,2.08,1.64,-0.81,2.28,-0.56,-4.81,-0.26,0.27,0.3,-0.44,-1.98,2.71,0.99,0.72,0.78,-0.52,-1.38,0.26,1.57,4.45,1.61,-1.07,-1.95,-0.74,1.47,-1.83,0.82,0.07,-1.86,-0.68,3.44,-0.6,0.29,1.14,1.67,3.0,2.74,1.67,-0.83,-0.12,1.45,2.24,1.8,1.3,0.99,0.39,0.94,0.63,0.73,1.08,-0.44,-0.13,0.75,0.2,1.45,1.88,1.48,1.01,0.06,1.71,1.63,-0.79,2.26,2.01,2.34,0.45,0.38,0.84,1.68,-0.39,0.91,1.98,-0.45,-2.23,0.85,0.72,0.23,2.78,1.03,-0.22,2.23,0.8,0.52,2.54,2.38,0.41,-0.34,-2.97,1.93,2.57,-1.8,0.53,-3.89,1.49,-2.6,2.21,1.37,-0.93,-1.13,-0.44,-5.72,-8.55,-2.98,0.41,5.53,0.63,3.87,4.96,2.32,2.78,3.68,1.97,0.78,2.26,2.45,1.04,1.21,1.54,2.28,-1.13,-2.38,0.53,2.35,1.11,2.14,3.05,-0.61,1.87,0.67,0.12,-0.18,-0.04,-1.0,-1.43,-0.23,-4.02,-2.39,3.16,-1.84,0.43,2.56,0.42,0.95,1.08,-2.81,-0.65,2.17,0.6,2.24,1.81,1.05,0.69,1.03,1.16,0.44,1.17,1.5,-1.58,1.85,-0.49,2.06,1.5,1.67,0.04,-0.27,1.75,0.93,-0.11,1.14,-0.16,-0.41,1.82,0.22,-0.22,1.44,-1.56,0.98,2.86,1.09,0.63,0.42,-2.62,1.55,-1.81,-2.08,2.73,-0.1,-0.82,-1.48,-0.85,0.97,0.94,0.31,-0.41,1.82,-0.05,-0.68,0.13,0.24,0.81,0.25,0.59,0.38,0.87,1.22,-0.47,1.3,0.27,0.4,1.13,0.88,0.69,1.58,-1.17,-0.43,0.67,0.27,-0.05,1.38,1.0,0.17,-1.83,0.41,-2.55,2.8,1.21,0.76,1.62,-1.18,1.9,0.73,-0.35,1.17,1.33,0.89,0.99,0.21,-2.14,-9.09,4.53,1.35,-0.14,2.3,2.39,-1.4,0.43,5.29,2.59,1.46,1.27,1.8,1.9,1.62,0.25,0.09,1.66,-0.5,2.37,0.01,1.78,-1.44,-0.18,0.63,-0.92,-2.42,-2.21,3.27,-1.2,-3.79,1.69,0.89,-1.49,1.81,-1.69,0.04,1.58,0.54,1.41,2.28,-0.41,-1.09,-3.02,3.2,2.58,-0.11,2.21,2.32,-1.51,0.77,0.78,1.59,1.1,1.67,0.43,1.99,0.72,1.34,0.07,-1.07,1.01,2.43,3.72,0.9,1.03,2.12,1.52,1.38,1.23,2.66,0.98,-2.25,4.26,2.38,-0.57,-0.69,1.5,0.17,-0.24],"bonds":[0.03,0.1,0.44,1.11,0.51,0.3,0.91,1.16,0.98,0.28,1.16,1.11,0.33,0.6,1.1,0.16,0.92,0.71,0.38,0.47,0.6,0.42,0.89,0.43,1.03,0.72,0.9,1.21,1.49,0.79,0.61,0.71,0.9,-0.54,0.45,3.56,2.54,-0.34,-1.52,-0.02,1.21,-1.28,1.04,0.01,-0.89,-0.08,1.7,0.42,0.87,0.94,1.12,1.07,1.25,1.51,0.04,0.39,1.29,0.83,0.84,0.49,0.46,-0.07,0.87,0.27,0.87,0.5,0.29,0.8,0.65,0.35,0.49,0.77,0.97,0.59,0.46,0.95,0.93,0.46,1.05,1.54,0.98,0.08,-0.77,-0.37,0.8,-0.11,0.49,0.84,0.32,-0.28,0.39,0.54,-0.11,0.86,0.59,0.41,1.3,0.85,-0.08,0.99,1.68,0.42,-0.39,-1.12,0.57,0.7,0.43,0.56,0.63,1.34,0.51,0.72,0.41,1.59,-0.25,0.52,-1.91,-3.47,1.23,3.1,3.31,0.72,3.64,0.7,-1.82,3.44,1.34,1.08,1.57,1.11,1.2,-1.48,1.6,0.38,0.76,0.29,0.79,1.69,0.98,1.4,-0.54,2.16,-0.84,-0.92,0.92,0.47,-1.17,0.55,0.3,-0.11,0.79,0.42,-0.17,0.98,-0.65,1.05,1.34,0.5,0.1,1.19,0.14,-0.17,2.27,-0.27,1.09,1.42,0.19,1.05,-0.23,0.46,0.06,1.46,0.43,-0.61,1.02,-0.67,1.18,0.69,1.01,-0.62,0.66,0.68,0.52,0.46,0.96,-0.19,0.07,1.51,-0.18,0.64,0.22,-1.36,1.76,1.3,-0.17,0.61,-0.58,-2.72,1.0,0.49,-0.79,0.88,-0.32,-0.13,0.42,0.32,-0.07,0.74,0.06,0.56,0.62,-0.3,-0.69,0.18,-0.93,0.31,0.08,-0.15,0.31,0.81,0.59,-0.3,0.81,0.71,-0.2,0.41,0.37,0.58,0.27,-0.6,0.33,0.02,-0.12,-0.06,0.2,0.31,-0.04,-0.41,-0.45,-0.3,1.16,0.66,0.86,0.47,0.27,0.79,1.0,0.72,0.39,0.54,-0.05,0.29,0.43,0.52,-4.82,2.64,1.22,-0.24,0.63,0.85,-0.77,-0.16,0.95,0.41,0.48,-0.48,0.57,0.33,0.78,0.23,0.17,0.65,0.1,0.28,0.21,0.0,-1.14,-1.02,-0.2,-0.69,-1.57,0.25,1.05,-1.33,-1.59,0.06,0.65,-0.26,1.19,-1.86,0.71,0.72,1.08,0.29,0.43,0.49,-1.13,-2.05,2.97,1.72,0.07,0.34,0.85,-0.38,0.04,0.1,1.07,1.07,0.66,0.36,1.03,0.65,0.37,0.79,-0.16,0.66,-0.07,1.62,0.19,0.83,0.78,0.68,0.45,0.34,0.58,0.15,-0.48,1.14,1.3,0.57,-0.16,0.58,-0.35,0.37],"cash":[0.09,0.38,0.94,1.62,1.07,2.49,0.86,-0.47,1.22,0.82,2.67,2.91,0.26,4.67,-2.11,-2.84,2.65,1.89,-1.16,2.3,-0.26,-3.66,0.53,0.54,-0.76,0.53,-2.99,2.69,0.57,0.88,1.27,-0.18,-1.64,0.46,1.59,4.21,1.1,-0.84,-1.57,-0.64,1.05,-1.73,0.74,0.03,-1.31,-0.14,0.68,0.64,0.78,0.65,0.73,0.67,0.6,0.64,0.6,0.53,0.43,0.54,0.42,0.39,0.42,0.42,0.37,0.34,0.35,0.34,0.36,0.37,0.4,0.4,0.5,0.38,0.37,0.3,0.38,0.3,0.37,0.29,0.39,0.35,0.2,0.24,0.29,0.33,0.37,0.3,0.3,0.46,0.44,0.42,0.47,0.49,0.46,0.69,0.39,0.52,0.45,0.38,0.4,0.58,0.42,0.17,0.11,0.45,0.49,0.39,0.36,0.34,0.42,0.49,0.48,0.22,0.15,0.3,0.38,0.3,0.41,0.52,0.66,0.72,0.29,0.15,0.07,0.06,0.08,0.14,-0.05,0.08,0.1,0.06,0.05,0.06,0.18,0.13,0.09,0.17,0.16,0.11,0.12,0.22,0.03,0.24,0.19,0.11,0.13,0.08,0.05,0.25,0.29,0.22,0.27,0.39,0.27,0.35,0.22,0.3,0.26,0.18,0.15,0.22,0.29,0.21,0.34,0.08,0.2,0.22,0.16,0.2,0.15,0.13,0.13,0.15,0.28,0.11,0.12,0.08,0.17,0.13,0.09,0.05,0.06,0.13,0.07,0.04,0.12,0.0,0.16,0.18,0.04,0.03,0.0,0.0,0.04,0.05,0.0,0.03,-0.01,-0.03,0.03,0.03,0.01,-0.01,0.0,0.0,0.03,0.03,-0.01,0.0,0.01,0.03,-0.01,0.01,0.02,0.01,-0.03,0.03,0.01,0.02,0.03,0.03,0.02,0.01,0.02,0.01,0.01,0.03,0.01,0.01,0.01,0.0,0.01,0.01,0.0,0.01,0.02,0.01,0.03,-0.01,-0.02,-0.01,0.1,0.04,0.04,0.01,0.03,0.05,0.03,0.08,0.02,0.02,0.03,0.0,0.0,0.02,-0.05,0.2,0.04,0.02,0.02,0.01,0.01,0.01,0.0,0.04,0.05,-0.05,0.02,0.02,0.0,0.03,0.0,0.04,0.03,0.0,0.04,0.01,-0.17,0.03,-0.06,0.05,-0.06,0.09,0.04,0.09,0.04,0.19,0.24,0.18,0.26,0.06,0.48,0.38,0.34,0.36,0.43,0.46,0.33,0.45,0.56,0.36,0.45,0.37,0.33,0.28,0.36,0.47,0.41,0.35,0.4,0.38,0.37,0.45,0.59,0.45,0.36,0.38,0.49,0.43,0.55,0.5,0.32,0.29,0.34,0.39,0.44,0.41,0.3,0.43,0.39,0.45,0.34,0.38,0.26,0.35]};
+const HISTORY_MONTHS = 334;
 const MAX_YEARS = 50;
+const MONTHS_HE = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const monthInfo = idx => ({year: FIRST_YEAR + Math.floor(idx / 12), month: idx % 12 + 1});
+const DATA_END = monthInfo(HISTORY_MONTHS - 1);
+const yearsText = n => n === 1 ? 'שנה אחת' : `${n} שנים`;
 
 const TRACKS = [
-  {key:'stocks',  name:'מניות',        fund:'כלל · קופה 127', color:'var(--s-stocks)'},
-  {key:'general', name:'כללי',         fund:'כלל · קופה 456', color:'var(--s-general)'},
-  {key:'bonds',   name:'אשראי ואג״ח',  short:'אג״ח', fund:'כלל · קופה 117', color:'var(--s-bonds)'},
-  {key:'cash',    name:'כספי שקלי',    fund:'כלל · קופה 128', color:'var(--s-cash)'}
+  {key:'stocks',  name:'מניות',        color:'var(--s-stocks)'},
+  {key:'general', name:'כללי',         color:'var(--s-general)'},
+  {key:'bonds',   name:'אשראי ואג״ח',  short:'אג״ח', color:'var(--s-bonds)'},
+  {key:'cash',    name:'כספי שקלי',    color:'var(--s-cash)'}
 ];
 
 const ils = new Intl.NumberFormat('he-IL', {style:'currency', currency:'ILS', maximumFractionDigits:0});
@@ -218,26 +227,44 @@ const formatCurrency = v => ils.format(v);
 const pct = (v, digits = 2) => (v > 0 ? '+' : '') + (v * 100).toFixed(digits) + '%';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+function periodLabel(startI, endI) {
+  const a = monthInfo(startI % HISTORY_MONTHS), b = monthInfo(endI % HISTORY_MONTHS);
+  const aligned = a.month === 1 && b.month === 12 && a.year === b.year;
+  return aligned ? String(a.year) : `${a.month}/${a.year}–${b.month}/${b.year}`;
+}
+
 function calculateScenario(initialAmount, monthlyDeposit, years, managementFee, returns) {
-  if (![initialAmount, monthlyDeposit, managementFee].every(Number.isFinite) || initialAmount < 0 || monthlyDeposit < 0 || managementFee < 0 || managementFee > 1 || !Number.isInteger(years) || years < 1 || years > MAX_YEARS || returns.length !== HISTORY_YEARS * 12) throw new Error('Invalid inputs or data');
+  if (![initialAmount, monthlyDeposit, managementFee].every(Number.isFinite) || initialAmount < 0 || monthlyDeposit < 0 || managementFee < 0 || managementFee > 1 || !Number.isInteger(years) || years < 1 || years > MAX_YEARS || returns.length !== HISTORY_MONTHS) throw new Error('Invalid inputs or data');
   let currentAmount = initialAmount;
-  let netIndex = 1;
+  let netIndex = 1, grossIndex = 1;
   const yearlyResults = [];
   const monthlyFee = managementFee / 12;
-  for (let y = 0; y < years; y++) {
-    let annualGross = 1;
-    for (let m = 0; m < 12; m++) {
-      const gross = 1 + returns[(y % HISTORY_YEARS) * 12 + m] / 100;
-      if (!Number.isFinite(gross) || gross <= 0) throw new Error('Invalid historical return');
-      annualGross *= gross;
-      netIndex *= gross * (1 - monthlyFee);
-      currentAmount = currentAmount * gross * (1 - monthlyFee) + monthlyDeposit;
+  const months = years * 12;
+  let annualGross = 1;
+  for (let i = 0; i < months; i++) {
+    const gross = 1 + returns[i % HISTORY_MONTHS] / 100;
+    if (!Number.isFinite(gross) || gross <= 0) throw new Error('Invalid historical return');
+    annualGross *= gross;
+    grossIndex *= gross;
+    netIndex *= gross * (1 - monthlyFee);
+    currentAmount = currentAmount * gross * (1 - monthlyFee) + monthlyDeposit;
+    if (i % 12 === 11) {
+      const y = (i + 1) / 12;
+      yearlyResults.push({
+        label: periodLabel(i - 11, i),
+        tickYear: monthInfo(i % HISTORY_MONTHS).year,
+        cycle: Math.floor(i / HISTORY_MONTHS) + 1,
+        amount: currentAmount,
+        actualYield: annualGross - 1,
+        contributions: initialAmount + monthlyDeposit * 12 * y
+      });
+      annualGross = 1;
     }
-    yearlyResults.push({year: FIRST_YEAR + (y % HISTORY_YEARS), cycle: Math.floor(y / HISTORY_YEARS) + 1, amount: currentAmount, actualYield: annualGross - 1, contributions: initialAmount + monthlyDeposit * 12 * (y + 1)});
   }
-  const totalContributions = initialAmount + monthlyDeposit * 12 * years;
+  const totalContributions = initialAmount + monthlyDeposit * months;
   const worst = yearlyResults.reduce((a, b) => b.actualYield < a.actualYield ? b : a);
-  return {yearlyResults, finalAmount: currentAmount, totalInterest: currentAmount - totalContributions, totalContributions, annualizedNet: Math.pow(netIndex, 1 / years) - 1, worst};
+  return {yearlyResults, finalAmount: currentAmount, totalInterest: currentAmount - totalContributions, totalContributions,
+          annualizedNet: Math.pow(netIndex, 1 / years) - 1, annualizedGross: Math.pow(grossIndex, 1 / years) - 1, worst};
 }
 
 /* ---------- Inputs ---------- */
@@ -276,17 +303,25 @@ function readInputs() {
 let lastResults = null;
 
 function renderTiles(results, inputs) {
-  const cycles = inputs.years > HISTORY_YEARS ? ` מעבר ל-${HISTORY_YEARS} שנים הרצף חוזר מ-${FIRST_YEAR}.` : '';
-  const endYear = FIRST_YEAR + Math.min(inputs.years, HISTORY_YEARS) - 1;
-  $('summaryDesc').textContent = `${inputs.years} שנים, החל מינואר ${FIRST_YEAR}${inputs.years <= HISTORY_YEARS ? ` ועד דצמבר ${endYear}` : ''}. סך ההפקדות ${formatCurrency(results[0].r.totalContributions)}.${cycles}`;
+  const months = inputs.years * 12;
+  let period;
+  if (months <= HISTORY_MONTHS) {
+    const e = monthInfo(months - 1);
+    period = `${yearsText(inputs.years)}, ינואר ${FIRST_YEAR} עד ${MONTHS_HE[e.month - 1]} ${e.year}.`;
+  } else {
+    period = `${yearsText(inputs.years)} מינואר ${FIRST_YEAR}. הנתונים מגיעים עד ${MONTHS_HE[DATA_END.month - 1]} ${DATA_END.year}, ומשם הרצף חוזר מינואר ${FIRST_YEAR}.`;
+  }
+  $('summaryDesc').textContent = `${period} סך ההפקדות ${formatCurrency(results[0].r.totalContributions)}.`;
   $('tiles').innerHTML = results.map(({t, r}) => `
     <article class="tile" style="--c:${t.color}">
       <div class="tile-head"><span class="swatch"></span><h3>${esc(t.name)}</h3></div>
       <p class="final num">${formatCurrency(r.finalAmount)}</p>
       <dl>
         <dt>רווח/הפסד</dt><dd class="num ${r.totalInterest >= 0 ? 'gain' : 'loss'}">${formatCurrency(r.totalInterest)}</dd>
-        <dt>תשואה שנתית ממוצעת, נטו</dt><dd class="num">${pct(r.annualizedNet)}</dd>
-        <dt>השנה הגרועה (${r.worst.year})</dt><dd class="num ${r.worst.actualYield < 0 ? 'loss' : ''}">${pct(r.worst.actualYield, 1)}</dd>
+        <dt class="grp">תשואה שנתית ממוצעת</dt>
+        <dt>לפני דמי ניהול</dt><dd class="num">${pct(r.annualizedGross)}</dd>
+        <dt>אחרי דמי ניהול</dt><dd class="num">${pct(r.annualizedNet)}</dd>
+        <dt>השנה הגרועה (${esc(r.worst.label)})</dt><dd class="num ${r.worst.actualYield < 0 ? 'loss' : ''}">${pct(r.worst.actualYield, 1)}</dd>
       </dl>
     </article>`).join('');
 }
@@ -301,7 +336,7 @@ function niceStep(max, target) {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * pow;
 }
 const compact = v => v >= 1e6 ? '₪' + (+(v / 1e6).toFixed(v % 1e6 ? 1 : 0)) + 'M' : v >= 1e3 ? '₪' + Math.round(v / 1e3) + 'K' : '₪' + v;
-const yearLabel = r => r.cycle > 1 ? `${r.year} (מחזור ${r.cycle})` : String(r.year);
+const yearLabel = r => r.cycle > 1 ? `${r.label} (מחזור ${r.cycle})` : r.label;
 
 function renderChart(results, inputs) {
   const host = $('chart');
@@ -327,12 +362,13 @@ function renderChart(results, inputs) {
   const xStep = Math.max(1, Math.ceil(n / (narrow ? 5 : 9)));
   let xt = '';
   for (let i = n % xStep || xStep; i <= n; i += xStep) {
-    xt += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${results[0].r.yearlyResults[i - 1].year}</text>`;
+    xt += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${results[0].r.yearlyResults[i - 1].tickYear}</text>`;
   }
 
   let cycleMarks = '';
-  for (let k = HISTORY_YEARS; k < n; k += HISTORY_YEARS) {
-    cycleMarks += `<line x1="${x(k)}" x2="${x(k)}" y1="${m.top}" y2="${m.top + ih}" stroke="#b8c5d0" stroke-dasharray="3 4"/><text x="${x(k) + 5}" y="${m.top + 12}" text-anchor="start">מחזור ${k / HISTORY_YEARS + 1}</text>`;
+  for (let c = 1; c * HISTORY_MONTHS < n * 12; c++) {
+    const k = c * HISTORY_MONTHS / 12;
+    cycleMarks += `<line x1="${x(k)}" x2="${x(k)}" y1="${m.top}" y2="${m.top + ih}" stroke="#b8c5d0" stroke-dasharray="3 4"/><text x="${x(k) + 5}" y="${m.top + 12}" text-anchor="start">מחזור ${c + 1}</text>`;
   }
 
   // End labels with simple collision avoidance
@@ -370,7 +406,7 @@ function renderChart(results, inputs) {
     hover.style.display = '';
     line.setAttribute('x1', x(i)); line.setAttribute('x2', x(i));
     series.forEach((s, k) => { const d = host.querySelector('#hoverDot' + k); d.setAttribute('cx', x(i)); d.setAttribute('cy', y(s.pts[i])); });
-    const title = i === 0 ? `תחילת ${FIRST_YEAR}` : `סוף ${yearLabel(results[0].r.yearlyResults[i - 1])}`;
+    const title = i === 0 ? `ינואר ${FIRST_YEAR}, התחלה` : `שנה ${i}: ${yearLabel(results[0].r.yearlyResults[i - 1])}`;
     const rows = series.map(s => ({s, v: s.pts[i]})).sort((a, b) => b.v - a.v)
       .map(({s, v}) => `<div class="row"><span><span class="swatch" style="--c:${s.t.color}"></span>${esc(s.t.name)}</span><span class="num">${formatCurrency(v)}</span></div>`).join('');
     tip.innerHTML = `<b>${title}</b>${rows}<div class="row"><span>סך ההפקדות</span><span class="num">${formatCurrency(contribution[i])}</span></div>`;
@@ -395,7 +431,7 @@ function renderTable(results) {
       const neg = row.actualYield < 0;
       return `<td class="${neg ? 'neg' : ''}"><span class="amt num">${formatCurrency(row.amount)}</span><span class="yld num ${neg ? 'loss' : 'gain'}">${pct(row.actualYield)}</span></td>`;
     }).join('');
-    return `<tr><td class="year">${yr.year}${yr.cycle > 1 ? `<span class="cycle">מחזור ${yr.cycle}</span>` : ''}</td>${cells}</tr>`;
+    return `<tr><td class="year"><span class="num">${esc(yr.label)}</span>${yr.cycle > 1 ? `<span class="cycle">מחזור ${yr.cycle}</span>` : ''}</td>${cells}</tr>`;
   });
   $('tableBody').innerHTML = rows.join('');
 }
