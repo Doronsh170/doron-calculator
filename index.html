@@ -133,6 +133,14 @@ th:first-child{z-index:3}
 .real-choice input:checked:before{transform:translateX(-15px)}
 .real-choice input:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 #realNote{font-size:14px;color:var(--brand);margin:6px 0}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.actions .jump{margin:0}
+.actions button{cursor:pointer;font:inherit;font-size:14px;font-weight:700;border:1px solid #c9d9df;border-radius:11px;background:white;color:var(--ink);min-height:44px;padding:9px 16px}
+.actions #shareWA{color:#076446;background:#effaf5;border-color:#b5dfcc}
+.actions button:hover{border-color:var(--brand)}
+.actions button:disabled{opacity:.5;cursor:default}
+#shareError{color:var(--loss)}
+@media(max-width:560px){.actions .jump{width:100%;justify-content:center}.actions button{flex:1;padding:9px 5px}}
 </style>
 </head>
 <body>
@@ -181,7 +189,12 @@ th:first-child{z-index:3}
   <p id="realNote" hidden>הסכומים מוצגים בכוח הקנייה של תחילת התקופה. ההפקדה החודשית קבועה בשקלים, וכל הפקדה מותאמת לפי מועד ההפקדה.</p>
   <p class="panel-desc" id="summaryDesc"></p>
   <div class="tiles" id="tiles"></div>
+  <div class="actions">
   <a class="jump" href="#yearly">לפירוט שנה אחר שנה ↓</a>
+    <button type="button" id="shareWA">שיתוף בוואטסאפ</button>
+    <button type="button" id="sharePDF">שמירת PDF</button>
+  </div>
+  <div id="shareError" role="alert"></div>
 </section>
 
 <section class="panel chart-panel" aria-labelledby="chart-title">
@@ -449,8 +462,119 @@ function renderTable(results) {
   $('tableBody').innerHTML = rows.join('');
 }
 
+function shareInfo({inputs:i,results}) {
+  const mode=i.real?'ערכים ריאליים בהנחת אינפלציה שנתית של 1.72%':'ערכים נומינליים';
+  const period=i.years*12>HISTORY_MONTHS?i.years+' שנים מינואר 1999, עם חזרה על הנתונים לאחר אוקטובר 2026':'ינואר 1999 עד דצמבר '+(1998+i.years);
+  const params='סכום התחלתי '+formatCurrency(i.initialAmount)+'   |   הפקדה חודשית '+formatCurrency(i.monthlyDeposit)+'   |   דמי ניהול שנתיים '+i.managementFee+'%';
+  return {mode,period,params,total:'סך ההפקדות '+formatCurrency(results[0].r.totalContributions)};
+}
+function whatsappText(data){
+  const {period,mode,params,total}=shareInfo(data);
+  return ['*מחשבון ערך עתידי | Doron Tools*',period,mode,params,total,'','*יתרה ותשואה שנתית ממוצעת אחרי דמי ניהול ולפני מס*',
+    ...data.results.map(({t,r})=>t.name+'   '+formatCurrency(r.finalAmount)+'  |  ⁦'+pct(r.annualizedNet)+'⁩'),
+    '','סימולציה על בסיס תשואות עבר מגמל נט. אין מדובר בתחזית או בייעוץ השקעות.','https://calculator.doron-tools.com/'].join('\n');
+}
+// Canvas preserves Hebrew shaping on mobile. Each A4 page is one JPEG.
+function pdfBlob(images){
+  const parts=[],offsets=[0]; let size=0;
+  function add(v){const b=typeof v==='string'?new TextEncoder().encode(v):v;parts.push(b);size+=b.length;}
+  function obj(id,s){offsets[id]=size;add(id+' 0 obj\n'+s+'\n');}
+  add('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>\nendobj');
+  obj(2,'<< /Type /Pages /Count '+images.length+' /Kids ['+images.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>\nendobj');
+  images.forEach((img,i)=>{
+    const n=3+i*3,cmd='q 595 0 0 842 0 0 cm /Img Do Q\n';
+    obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Img '+(n+1)+' 0 R >> >> /Contents '+(n+2)+' 0 R >>\nendobj');
+    obj(n+1,'<< /Type /XObject /Subtype /Image /Width 1785 /Height 2526 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream');
+    add(img);add('\nendstream\nendobj\n');
+    obj(n+2,'<< /Length '+cmd.length+' >>\nstream\n'+cmd+'endstream\nendobj');
+  });
+  const pos=size;
+  add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+  offsets.slice(1).forEach(o=>add(String(o).padStart(10,'0')+' 00000 n \n'));
+  add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+pos+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+function reportPDF(data){
+  const {results,inputs}=data,{mode,params,total,period}=shareInfo(data);
+  const canvas=document.createElement('canvas');canvas.width=1785;canvas.height=2526;
+  const c=canvas.getContext('2d');c.scale(3,3);
+  const images=[],navy='#162f44',green='#07795c',gray='#51667a',colors=['#257de0','#d55c13','#008571'];
+  const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+  function text(s,x,y,size=11,color=navy,width=515,bold=false,align='right',dir='rtl'){
+    c.direction=dir;c.textAlign=align;c.font=(bold?'bold ':'')+size+'px Arial, sans-serif';c.fillStyle=color;c.fillText(s,x,y,width);
+  }
+  const center=(s,x,y,w,color=navy,bold=false,dir='rtl')=>text(s,x,y,11,color,w,bold,'center',dir);
+  const pages=1+Math.ceil(inputs.years/27);
+  for(let page=0;page<pages;page++){
+    box(0,0,595,842,'white');box(0,0,595,6,green);
+    text('DORON TOOLS',34,39,12,green,160,true,'left','ltr');
+    text(page?'פירוט שנה אחר שנה':'מחשבון ערך עתידי',561,42,22,navy,330,true);
+    text(period,561,67,12,gray);text(mode,561,86,12,green,510,true);
+    if(!page){
+      box(34,105,527,65,'#eff6f6');text(params,548,130,12,navy,500,true);
+      text(total+'   |   הסכומים לאחר דמי ניהול ולפני מס',548,153,12,gray,500);
+      const xs=[503,370,232,96];
+      ['מסלול','יתרה בסוף התקופה','רווח או הפסד','תשואה שנתית נטו*'].forEach((v,i)=>center(v,xs[i],204,120,gray,true));
+      results.forEach(({t,r},j)=>{
+        const y=236+j*42;box(34,y-24,527,38,j%2?'#fff':'#f3f6f8');box(557,y-24,4,38,colors[j]);
+        [t.name,formatCurrency(r.finalAmount),formatCurrency(r.totalInterest),pct(r.annualizedNet)].forEach((v,i)=>center(v,xs[i],y,120,i?navy:colors[j],true,i===3?'ltr':'rtl'));
+      });
+      text('* תשואה שנתית ממוצעת אחרי דמי ניהול ולפני מס.',561,355,10,gray);
+      text('התפתחות החיסכון לאורך התקופה',561,405,17,navy,515,true);
+      const lines=results.map(({r})=>[inputs.initialAmount,...r.yearlyResults.map(o=>o.amount)]);
+      lines.push([inputs.initialAmount,...results[0].r.yearlyResults.map(o=>o.contributions)]);
+      const max=Math.max(1,...lines.flat()),x=i=>108+438*i/inputs.years,y=v=>647-213*v/max;
+      for(let k=0;k<=4;k++){const v=max*k/4;box(108,y(v),438,.6,'#dbe5eb');text(formatCurrency(v),99,y(v)+4,10,gray,70)}
+      lines.forEach((line,j)=>{
+        c.beginPath();line.forEach((v,i)=>i?c.lineTo(x(i),y(v)):c.moveTo(x(i),y(v)));
+        c.strokeStyle=colors[j]||gray;c.lineWidth=1.8;c.setLineDash(j===3?[4,3]:[]);c.stroke();c.setLineDash([]);
+        center(j===3?'סך ההפקדות':results[j].t.name,494-j*130,704,120,colors[j]||gray,true);
+      });
+      for(let k=0;k<=Math.min(5,inputs.years);k++){let i=Math.round(k*inputs.years/Math.min(5,inputs.years));center(i?String(i):'התחלה',x(i),666,55,gray)}
+      center('שנים מתחילת החיסכון',327,683,180,gray);
+      if(inputs.real)text('הסכומים במונחי כוח הקנייה בתחילת התקופה. ההפקדה החודשית קבועה בשקלים.',561,741,11,gray);
+    }else{
+      text('היתרה אחרי דמי ניהול ולפני מס. מתחתיה תשואת המסלול באותה שנה לפני דמי ניהול.',561,107,10,gray);
+      const xs=[497,371,236,101];
+      box(34,119,527,24,navy);
+      ['שנה',...results.map(o=>o.t.name)].forEach((v,i)=>center(v,xs[i],135,120,'white',true));
+      const start=(page-1)*27;
+      results[0].r.yearlyResults.slice(start,start+27).forEach((row,j)=>{
+        const y=144+j*23.5;if(j%2===0)box(34,y,527,23.5,'#f0f5f7');
+        center(yearLabel(row),xs[0],y+15,115);
+        results.forEach(({r},i)=>{const v=r.yearlyResults[start+j];center(formatCurrency(v.amount),xs[i+1],y+10,125,navy,true);text(pct(v.actualYield),xs[i+1],y+20,9,v.actualYield<0?'#b63838':green,110,false,'center','ltr')});
+      });
+    }
+    box(34,787,527,1,'#dbe5eb');
+    text('מקור הנתונים גמל נט. הסימולציה להמחשה בלבד. ביצועי עבר אינם תחזית או ייעוץ השקעות.',561,805,10,gray);
+    text('calculator.doron-tools.com',34,824,10,green,220,true,'left','ltr');text('עמוד '+(page+1)+' מתוך '+pages,561,824,10,gray);
+    images.push(Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.95).split(',')[1]),ch=>ch.charCodeAt(0)));
+  }
+  return pdfBlob(images);
+}
+$('shareWA').addEventListener('click',()=>{
+  window.open('https://wa.me/?text='+encodeURIComponent(whatsappText(lastResults)),'_blank','noopener,noreferrer');
+});
+$('sharePDF').addEventListener('click',async()=>{
+  $('shareError').textContent='';
+  try{
+    const blob=reportPDF(lastResults);
+    const name='Doron-Tools-'+lastResults.inputs.years+'Y-'+(lastResults.inputs.real?'real':'nominal')+'.pdf';
+    if(navigator.share && navigator.canShare && matchMedia('(pointer: coarse)').matches){
+      const files=[new File([blob],name,{type:'application/pdf'})];
+      if(navigator.canShare({files})){
+        try{await navigator.share({files});return;}catch(e){if(e.name==='AbortError')return;}
+      }
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),120000);
+  }catch(e){$('shareError').textContent='יצירת הקובץ נכשלה. אפשר לנסות שוב או לשמור דרך הדפסה בדפדפן.'}
+});
+
 function update() {
   const inputs = readInputs();
+  $('shareWA').disabled = $('sharePDF').disabled = !inputs;
   if (!inputs) {
     $('realMode').checked = lastResults?.inputs.real ?? false;
     return;
