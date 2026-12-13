@@ -124,6 +124,15 @@ th:first-child{z-index:3}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(forced-colors:active){.tile::before,.swatch,.legend i{forced-color-adjust:none}}
+.summary-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.summary-row h2{margin:0}
+.real-choice{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600;padding:8px 0}
+.real-choice input{appearance:none;cursor:pointer;width:36px;height:21px;background:#687b8c;border-radius:20px;margin:0;padding:3px;box-sizing:border-box}
+.real-choice input:before{content:"";display:block;background:white;width:15px;height:15px;border-radius:50%;margin-left:auto}
+.real-choice input:checked{background:var(--brand)}
+.real-choice input:checked:before{transform:translateX(-15px)}
+.real-choice input:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+#realNote{font-size:14px;color:var(--brand);margin:6px 0}
 </style>
 </head>
 <body>
@@ -165,7 +174,11 @@ th:first-child{z-index:3}
 </section>
 
 <section class="panel" aria-labelledby="summary-title" id="results">
+  <div class="summary-row">
   <h2 id="summary-title">שלושה מסלולי השקעה, מבט אחד</h2>
+    <label class="real-choice"><input type="checkbox" role="switch" id="realMode">תצוגה ריאלית · 2% אינפלציה בשנה</label>
+  </div>
+  <p id="realNote" hidden>הסכומים מוצגים בכוח הקנייה של תחילת התקופה. ההפקדה החודשית קבועה בשקלים, וכל הפקדה מותאמת לפי מועד ההפקדה.</p>
   <p class="panel-desc" id="summaryDesc"></p>
   <div class="tiles" id="tiles"></div>
   <a class="jump" href="#yearly">לפירוט שנה אחר שנה ↓</a>
@@ -177,12 +190,12 @@ th:first-child{z-index:3}
   <div class="chart" id="chart">
     <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
   </div>
-  <p class="chart-note">הסכומים בסוף כל שנה, לאחר דמי ניהול ולפני מס, בערכים נומינליים.</p>
+  <p class="chart-note" id="chartNote">הסכומים בסוף כל שנה, לאחר דמי ניהול ולפני מס, בערכים נומינליים.</p>
 </section>
 
 <section class="panel" id="yearly" aria-labelledby="yearly-title">
   <h2 id="yearly-title">פירוט שנה אחר שנה</h2>
-  <p class="panel-desc">הסכום המצטבר בסוף כל שנה בכל מסלול, ומתחתיו תשואת המסלול באותה שנה.</p>
+  <p class="panel-desc" id="yearNote">הסכום המצטבר בסוף כל שנה בכל מסלול, ומתחתיו תשואת המסלול באותה שנה.</p>
   <p class="scroll-hint">← גוללים הצידה לשאר המסלולים</p>
     <div class="table-wrap">
       <table>
@@ -230,13 +243,15 @@ function periodLabel(startI, endI) {
   return aligned ? String(a.year) : `${a.month}/${a.year}–${b.month}/${b.year}`;
 }
 
-function calculateScenario(initialAmount, monthlyDeposit, years, managementFee, returns) {
+function calculateScenario(initialAmount, monthlyDeposit, years, managementFee, returns, inflation = 0) {
   if (![initialAmount, monthlyDeposit, managementFee].every(Number.isFinite) || initialAmount < 0 || monthlyDeposit < 0 || managementFee < 0 || managementFee > 1 || !Number.isInteger(years) || years < 1 || years > MAX_YEARS || returns.length !== HISTORY_MONTHS) throw new Error('Invalid inputs or data');
   let currentAmount = initialAmount;
   let netIndex = 1, grossIndex = 1;
   const yearlyResults = [];
   const monthlyFee = managementFee / 12;
   const months = years * 12;
+  let totalContributions = initialAmount;
+  const priceFactor = 1 + inflation;
   let annualGross = 1;
   for (let i = 0; i < months; i++) {
     const gross = 1 + returns[i % HISTORY_MONTHS] / 100;
@@ -245,23 +260,24 @@ function calculateScenario(initialAmount, monthlyDeposit, years, managementFee, 
     grossIndex *= gross;
     netIndex *= gross * (1 - monthlyFee);
     currentAmount = currentAmount * gross * (1 - monthlyFee) + monthlyDeposit;
+    totalContributions += monthlyDeposit / Math.pow(priceFactor, (i + 1) / 12);
     if (i % 12 === 11) {
       const y = (i + 1) / 12;
       yearlyResults.push({
         label: periodLabel(i - 11, i),
         tickYear: monthInfo(i % HISTORY_MONTHS).year,
         cycle: Math.floor(i / HISTORY_MONTHS) + 1,
-        amount: currentAmount,
-        actualYield: annualGross - 1,
-        contributions: initialAmount + monthlyDeposit * 12 * y
+        amount: currentAmount / Math.pow(priceFactor, y),
+        actualYield: annualGross / priceFactor - 1,
+        contributions: totalContributions
       });
       annualGross = 1;
     }
   }
-  const totalContributions = initialAmount + monthlyDeposit * months;
+  const finalAmount = yearlyResults[years - 1].amount;
   const worst = yearlyResults.reduce((a, b) => b.actualYield < a.actualYield ? b : a);
-  return {yearlyResults, finalAmount: currentAmount, totalInterest: currentAmount - totalContributions, totalContributions,
-          annualizedNet: Math.pow(netIndex, 1 / years) - 1, annualizedGross: Math.pow(grossIndex, 1 / years) - 1, worst};
+  return {yearlyResults, finalAmount, totalInterest: finalAmount - totalContributions, totalContributions,
+          annualizedNet: Math.pow(netIndex, 1 / years) / priceFactor - 1, annualizedGross: Math.pow(grossIndex, 1 / years) / priceFactor - 1, worst};
 }
 
 /* ---------- Inputs ---------- */
@@ -315,7 +331,7 @@ function renderTiles(results, inputs) {
       <p class="final num">${formatCurrency(r.finalAmount)}</p>
       <dl>
         <dt>רווח/הפסד</dt><dd class="num ${r.totalInterest >= 0 ? 'gain' : 'loss'}">${formatCurrency(r.totalInterest)}</dd>
-        <dt class="grp">תשואה שנתית ממוצעת</dt>
+        <dt class="grp">תשואה שנתית ${inputs.real ? "ריאלית " : ""}ממוצעת</dt>
         <dt>לפני דמי ניהול</dt><dd class="num">${pct(r.annualizedGross)}</dd>
         <dt>אחרי דמי ניהול</dt><dd class="num">${pct(r.annualizedNet)}</dd>
         <dt>השנה הגרועה (${esc(r.worst.label)})</dt><dd class="num ${r.worst.actualYield < 0 ? 'loss' : ''}">${pct(r.worst.actualYield, 1)}</dd>
@@ -435,8 +451,15 @@ function renderTable(results) {
 
 function update() {
   const inputs = readInputs();
-  if (!inputs) return;
-  const results = TRACKS.map(t => ({t, r: calculateScenario(inputs.initialAmount, inputs.monthlyDeposit, inputs.years, inputs.managementFee / 100, monthlyReturns[t.key])}));
+  if (!inputs) {
+    $('realMode').checked = lastResults?.inputs.real ?? false;
+    return;
+  }
+  inputs.real = $('realMode').checked;
+  $('realNote').hidden = !inputs.real;
+  $('chartNote').textContent = 'הסכומים בסוף כל שנה, לאחר דמי ניהול ולפני מס, ' + (inputs.real ? 'במונחי כוח הקנייה בתחילת התקופה.' : 'בערכים נומינליים.');
+  $('yearNote').textContent = inputs.real ? 'היתרה הריאלית בסוף כל שנה ומתחתיה התשואה הריאלית השנתית לפני דמי ניהול, בהנחת אינפלציה של 2% בשנה.' : 'הסכום המצטבר בסוף כל שנה בכל מסלול, ומתחתיו תשואת המסלול באותה שנה.';
+  const results = TRACKS.map(t => ({t, r: calculateScenario(inputs.initialAmount, inputs.monthlyDeposit, inputs.years, inputs.managementFee / 100, monthlyReturns[t.key], inputs.real ? 0.02 : 0)}));
   lastResults = {results, inputs};
   renderTiles(results, inputs);
   renderChart(results, inputs);
@@ -444,6 +467,7 @@ function update() {
 }
 
 document.querySelectorAll('[data-money]').forEach(el => el.addEventListener('input', () => formatMoneyInput(el)));
+$('realMode').addEventListener('change', update);
 $('calcForm').addEventListener('input', update);
 $('calcForm').addEventListener('submit', e => e.preventDefault());
 let resizeTimer;
