@@ -156,7 +156,7 @@ th:first-child{z-index:3}
     </div>
     <div class="field">
       <label for="monthlyDeposit">הפקדה חודשית (₪)</label>
-      <input id="monthlyDeposit" type="text" inputmode="numeric" autocomplete="off" value="2,000" data-money>
+      <input id="monthlyDeposit" type="text" inputmode="numeric" autocomplete="off" value="2,000" placeholder="0" data-money>
     </div>
     <div class="field">
       <label for="managementFee">דמי ניהול שנתיים (%)</label>
@@ -176,7 +176,7 @@ th:first-child{z-index:3}
 <section class="panel" aria-labelledby="summary-title" id="results">
   <div class="summary-row">
   <h2 id="summary-title">שלושה מסלולי השקעה, מבט אחד</h2>
-    <label class="real-choice"><input type="checkbox" role="switch" id="realMode">תצוגה ריאלית · 2% אינפלציה בשנה</label>
+    <label class="real-choice"><input type="checkbox" role="switch" id="realMode">תצוגה ריאלית · 1.72% אינפלציה בשנה</label>
   </div>
   <p id="realNote" hidden>הסכומים מוצגים בכוח הקנייה של תחילת התקופה. ההפקדה החודשית קבועה בשקלים, וכל הפקדה מותאמת לפי מועד ההפקדה.</p>
   <p class="panel-desc" id="summaryDesc"></p>
@@ -299,7 +299,7 @@ function readInputs() {
   const v = Object.fromEntries(ids.map(id => [id, parseNum(raw[id])]));
   const bad = {
     initialAmount: raw.initialAmount === '' || !Number.isFinite(v.initialAmount) || v.initialAmount < 0,
-    monthlyDeposit: raw.monthlyDeposit === '' || !Number.isFinite(v.monthlyDeposit) || v.monthlyDeposit < 0,
+    monthlyDeposit: !Number.isFinite(v.monthlyDeposit) || v.monthlyDeposit < 0,
     managementFee: raw.managementFee === '' || !Number.isFinite(v.managementFee) || v.managementFee < 0 || v.managementFee > 100,
     years: raw.years === '' || !Number.isInteger(v.years) || v.years < 1 || v.years > MAX_YEARS
   };
@@ -458,8 +458,8 @@ function update() {
   inputs.real = $('realMode').checked;
   $('realNote').hidden = !inputs.real;
   $('chartNote').textContent = 'הסכומים בסוף כל שנה, לאחר דמי ניהול ולפני מס, ' + (inputs.real ? 'במונחי כוח הקנייה בתחילת התקופה.' : 'בערכים נומינליים.');
-  $('yearNote').textContent = inputs.real ? 'היתרה הריאלית בסוף כל שנה ומתחתיה התשואה הריאלית השנתית לפני דמי ניהול, בהנחת אינפלציה של 2% בשנה.' : 'הסכום המצטבר בסוף כל שנה בכל מסלול, ומתחתיו תשואת המסלול באותה שנה.';
-  const results = TRACKS.map(t => ({t, r: calculateScenario(inputs.initialAmount, inputs.monthlyDeposit, inputs.years, inputs.managementFee / 100, monthlyReturns[t.key], inputs.real ? 0.02 : 0)}));
+  $('yearNote').textContent = inputs.real ? 'היתרה הריאלית בסוף כל שנה ומתחתיה התשואה הריאלית השנתית לפני דמי ניהול, בהנחת אינפלציה של 1.72% בשנה.' : 'הסכום המצטבר בסוף כל שנה בכל מסלול, ומתחתיו תשואת המסלול באותה שנה.';
+  const results = TRACKS.map(t => ({t, r: calculateScenario(inputs.initialAmount, inputs.monthlyDeposit, inputs.years, inputs.managementFee / 100, monthlyReturns[t.key], inputs.real ? 0.0172 : 0)}));
   lastResults = {results, inputs};
   renderTiles(results, inputs);
   renderChart(results, inputs);
