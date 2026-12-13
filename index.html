@@ -23,6 +23,7 @@ h1,h2,h3,p{margin:0}
 .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 
 /* Header */
+.brand-label a{display:inline-block;color:inherit;font-size:14px;letter-spacing:normal;text-underline-offset:4px;padding:5px 0}
 .calc-header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:8px 0 22px;margin-bottom:22px;border-bottom:1px solid var(--line)}
 .brand-label{font-size:12px;font-weight:700;letter-spacing:1.7px;color:var(--brand);margin-bottom:10px}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.25;letter-spacing:-1px;margin-bottom:8px}
@@ -98,7 +99,6 @@ tbody tr:hover td{background:#eff5f8}
 .cycle{display:block;font-size:11px;color:var(--muted)}
 th:first-child,td.year{position:sticky;right:0;z-index:2;box-shadow:-1px 0 0 var(--line)}
 th:first-child{z-index:3}
-.scroll-hint{display:none;font-size:12px;color:var(--muted);margin-top:8px}
 
 .legal-footer{font-size:11px;color:#637386;line-height:1.9;border-top:1px solid var(--line);margin-top:26px;padding:18px 4px}
 .legal-footer strong{color:#3d5064}
@@ -119,8 +119,10 @@ th:first-child{z-index:3}
   .tiles{gap:10px}
   .tile{padding:14px 12px}
   .tile .final{font-size:20px}
-  th,td{padding:8px 9px}
-  .scroll-hint{display:block}
+  th,td{padding:8px 3px;font-size:clamp(10px,2.85vw,13px)}
+  th .swatch{display:none}
+  th:first-child,td.year{white-space:normal;overflow-wrap:anywhere}
+  #yearly{padding-inline:8px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(forced-colors:active){.tile::before,.swatch,.legend i{forced-color-adjust:none}}
@@ -154,7 +156,7 @@ th:first-child{z-index:3}
 
 <header class="calc-header">
   <div>
-    <p class="brand-label">DORON TOOLS / מחשבונים</p>
+    <p class="brand-label"><a href="https://doron-tools.com/">→ לאתר הראשי של <bdi>Doron Tools</bdi></a></p>
     <h1>מחשבון ערך עתידי</h1>
     <p class="calc-intro">הסכום של היום. ההפקדות שבדרך. תמונה ברורה יותר של החיסכון לאורך זמן.</p>
   </div>
@@ -215,7 +217,6 @@ th:first-child{z-index:3}
 <section class="panel" id="yearly" aria-labelledby="yearly-title">
   <h2 id="yearly-title">פירוט שנה אחר שנה</h2>
   <p class="panel-desc" id="yearNote">הסכום המצטבר בסוף כל שנה בכל מסלול, ומתחתיו תשואת המסלול באותה שנה.</p>
-  <p class="scroll-hint">← גוללים הצידה לשאר המסלולים</p>
     <div class="table-wrap">
       <table>
         <thead id="tableHead"></thead>
