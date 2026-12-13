@@ -141,6 +141,12 @@ th:first-child{z-index:3}
 .actions button:disabled{opacity:.5;cursor:default}
 #shareError{color:var(--loss)}
 @media(max-width:560px){.actions .jump{width:100%;justify-content:center}.actions button{flex:1;padding:9px 5px}}
+.legal-footer summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;min-height:44px;font-size:15px;font-weight:700;color:var(--ink)}
+.legal-footer summary::-webkit-details-marker{display:none}
+.legal-footer summary::after{content:"";width:8px;height:8px;border:solid var(--brand);border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:4px}
+.legal-footer details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.legal-footer summary:focus-visible{outline:2px solid var(--brand)}
+.legal-footer details p{font-size:13px;margin:8px 0;color:#465b70}
 </style>
 </head>
 <body>
@@ -219,8 +225,13 @@ th:first-child{z-index:3}
 </section>
 
 <footer class="legal-footer">
+  <details>
+  <summary>גילוי נאות ומתודולוגיה</summary>
   <p><strong>מקור הנתונים:</strong> תשואות חודשיות ברוטו כפי שדווחו לגמל נט, מינואר 1999 ועד אוקטובר 2026. נבחרו שלוש קופות מייצגות משלושה מסלולי השקעה שונים.</p>
+  <p><strong>שיטת החישוב</strong> בכל חודש מחושבת התשואה על היתרה, מנוכים דמי ניהול בשיעור של אחד חלקי 12 מהשיעור השנתי, ובסוף החודש מתווספת ההפקדה. התשואה השנתית הממוצעת מחושבת כממוצע גיאומטרי, ללא השפעת ההפקדות. הסכומים מוצגים לפני מס.</p>
+  <p><strong>תצוגה ריאלית</strong> החישוב מניח אינפלציה קבועה של 1.72% בשנה. היתרות וההפקדות מוצגות במונחי כוח הקנייה בתחילת התקופה, לפי מועד כל יתרה והפקדה.</p>
   <p style="margin-top:8px"><strong>גילוי נאות:</strong> המחשבון נועד למטרות הדגמה וחינוך פיננסי בלבד. התוצאות מבוססות על נתוני תשואה היסטוריים מינואר 1999 עד אוקטובר 2026. בתקופות ארוכות יותר רצף התשואות חוזר על עצמו מינואר 1999, ואין לראות בכך נתונים היסטוריים נוספים. התוצאות אינן מהוות תחזית, הבטחה או התחייבות לתשואה עתידית כלשהי, וביצועי עבר אינם ערובה לביצועים עתידיים. החישובים אינם מביאים בחשבון את מצבו הפיננסי האישי של המשתמש, מטרות ההשקעה, אופק ההשקעה, רמת הסיכון המתאימה לו, חבות המס הרלוונטית, עלויות עסקה או כל גורם אישי אחר. אין לראות בתוצאות המחשבון משום ייעוץ השקעות, ייעוץ פנסיוני, ייעוץ מס או כל ייעוץ פיננסי אחר. השימוש במידע המוצג הינו באחריות המשתמש בלבד. לפני כל החלטת השקעה מומלץ להתייעץ עם יועץ השקעות מורשה בעל רישיון כדין. ט.ל.ח.</p>
+  </details>
   <p class="credit">מאת דורון שרייבמן</p>
 </footer>
 </div>
